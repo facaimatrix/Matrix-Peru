@@ -221,12 +221,13 @@ pdf.body(
     "(clase GEC) de la ubicación elegida."
 )
 
-pdf.h1("Novedades de la versión 1.1.0")
-pdf.bullet("Vista del Rodal", "Nueva subpestaña que dibuja el rodal simulado año a año, con los árboles creciendo, muriendo y siendo cosechados.")
-pdf.bullet("Árboles por género", "Formas de árboles según los géneros más comunes de cada zona, con alturas tomadas del inventario.")
-pdf.bullet("Exportar GIF, video MP4 y PNG", "Para usar la animación en presentaciones e informes.")
-pdf.bullet("Máscara forestal", "Ahora funciona: en versiones anteriores todos los puntos se aceptaban como bosque.")
-pdf.bullet("Descarga de CSV", "La ventana de guardado ya no bloquea la aplicación.")
+pdf.h1("Novedades de la versión 1.2.0")
+pdf.bullet("Composición de especies", "En la Vista del Rodal: mezcla de la ecozona, un género dominante (100 % = monocultivo) o una lista propia. Solo cambia el dibujo.")
+pdf.bullet("Rotación automática", "La vista en perspectiva puede girar alrededor del rodal; el video y el GIF también giran.")
+pdf.bullet("Vista del Rodal más compacta", "Menos cielo y los controles al lado de la imagen, visibles sin desplazarse.")
+pdf.bullet("Botón Reiniciar", "Arriba a la derecha, para empezar de cero.")
+pdf.bullet("Correcciones", "El mapa ya no queda desplazado al volver de Resultados. Los datos de autocompletado se describen como lo que son: una cuadrícula de estimaciones, no parcelas medidas.")
+pdf.body("La versión 1.1.0 agregó la Vista del Rodal, las formas por género, la exportación a GIF, video y PNG, y la máscara forestal.")
 
 # ── Instalación ───────────────────────────────────────────────────────────────
 pdf.h1("Instalación")
