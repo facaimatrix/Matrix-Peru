@@ -250,8 +250,8 @@ pdf.body(
 )
 pdf.note(
     "Máscara forestal: si el punto cae fuera del área boscosa, aparece una advertencia, los valores del estado "
-    "inicial se ponen en cero y el autocompletado no está disponible. La máscara es estricta: alrededor del 30 % de las "
-    "parcelas de la base de datos (cerca de la mitad en zonas montañosas) se consideran no forestales. En ese caso puede elegir "
+    "inicial se ponen en cero y el autocompletado no está disponible. La máscara es estricta: alrededor del 30 % de los "
+    "puntos de la base de datos (cerca de la mitad en zonas montañosas) se consideran no forestales. En ese caso puede elegir "
     "un punto cercano o ingresar el rodal manualmente."
 )
 
@@ -262,7 +262,9 @@ pdf.body(
 )
 pdf.bullet("Ingresar Manualmente", "Escriba los valores de árboles por hectárea directamente en la tabla.")
 pdf.bullet("Autocompletar desde Mapa",
-           "Busca la parcela más cercana a sus coordenadas y rellena automáticamente los valores por clase de DAP.")
+           "Busca el punto de la cuadrícula (cada 0,025°, unos 2,8 km) más cercano a sus coordenadas y rellena los valores por clase de DAP. "
+           "Son estimaciones, no parcelas medidas: cada punto tiene su propio total de árboles por hectárea, pero la proporción por clase "
+           "de DAP es la misma en toda la zona ecológica. Si tiene datos de campo, ingréselos manualmente.")
 
 pdf.h2("3. Estado Objetivo del Rodal")
 pdf.body(
@@ -286,7 +288,7 @@ pdf.table(
 pdf.h2("5. Ejecutar y Exportar")
 pdf.bullet("Ejecutar Simulación", "Corre el modelo matricial y cambia automáticamente a la pestaña Resultados.")
 pdf.bullet("Obtener Datos",
-           "Descarga un CSV con las coordenadas, la fila de la parcela emparejada y los vectores de rodal inicial "
+           "Descarga un CSV con las coordenadas, la fila del punto de la cuadrícula más cercano y los vectores de rodal inicial "
            "y objetivo; útil para reproducir exactamente la simulación.")
 
 # ── Pestaña de Resultados ─────────────────────────────────────────────────────
@@ -301,7 +303,7 @@ pdf.table(
     [
         ["Árboles por Hectárea", "TPH total y por clase de DAP. Filas resaltadas = año de cosecha."],
         ["Área Basal", "m²/ha totales, cambio y % de cambio respecto al año anterior."],
-        ["Biomasa", "Biomasa aérea en Mg/ha según la clase ecológica GEC de la parcela."],
+        ["Biomasa", "Biomasa aérea en Mg/ha según la zona ecológica (GEC) del punto más cercano."],
         ["Índices de Diversidad", "Shannon (H') y Simpson (D) calculados año a año sobre las clases de DAP."],
         ["Vista del Rodal", "Animación del rodal simulado, con exportación a GIF, video MP4 y PNG."],
     ],
@@ -322,14 +324,16 @@ pdf.table(
     ["Control", "Función"],
     [
         ["Reproducir / Pausa", "Anima la simulación (también con la barra espaciadora). Las flechas y la barra deslizante cambian de año."],
-        ["Vista", "Perspectiva (arrastre para girar, rueda para acercar), Perfil (franja por el centro de la parcela) o Planta (copas desde arriba)."],
+        ["Vista", "Perspectiva (arrastre para girar, rueda para acercar), Perfil (franja por el centro de la parcela, de al menos la mitad de su ancho) o Planta (copas desde arriba)."],
         ["Parcela", "1 ha (100 × 100 m) o ¼ ha (50 × 50 m)."],
         ["Formas", "Por género, o formas genéricas."],
         ["Composición", "Mezcla de la ecozona; un género dominante con su porcentaje (100 % = monocultivo); o una lista propia de géneros y porcentajes. Solo cambia el dibujo."],
         ["Velocidad", "Años simulados por segundo; también define la duración del GIF y del video."],
+        ["Rotación automática", "En la vista en perspectiva, gira alrededor del rodal (una vuelta cada 30 segundos). El video también gira y el GIF da hasta una vuelta completa."],
         ["Muertos en pie / Tocones", "Muestra los árboles muertos por 4 años y los tocones por 8 años, desvaneciéndose."],
-        ["Nueva distribución", "Cambia al azar las posiciones y los géneros de los árboles."],
+        ["Redistribuir", "Cambia al azar las posiciones y los géneros de los árboles."],
         ["Restablecer vista", "Devuelve la cámara a su posición original."],
+        ["Reiniciar (arriba a la derecha)", "Empieza de cero: borra, previa confirmación, los datos ingresados, los resultados y los ajustes de la Vista del Rodal. El idioma se conserva."],
     ],
     [52, 138],
 )
@@ -339,9 +343,9 @@ pdf.h2("Exportar")
 pdf.table(
     ["Botón", "Resultado", "Opciones"],
     [
-        ["Guardar PNG", "Imagen fija del año actual, 2400 × 1280 píxeles.", "–"],
-        ["Exportar GIF", "Animación de un cuadro por año, o menos si la simulación es larga. Los años de cosecha siempre se incluyen.", "Ancho y número de cuadros"],
-        ["Exportar video", "Video MP4 (H.264) a 30 cuadros por segundo, con crecimiento y corta animados. Máximo 3 minutos: si hace falta, la velocidad se aumenta.", "Tamaño"],
+        ["PNG", "Imagen fija del año actual, 2400 × 1100 píxeles.", "–"],
+        ["GIF", "Animación de un cuadro por año, o menos si la simulación es larga. Los años de cosecha siempre se incluyen.", "Ancho y número de cuadros"],
+        ["Video", "Video MP4 (H.264) a 30 cuadros por segundo, con crecimiento y corta animados. Máximo 3 minutos: si hace falta, la velocidad se aumenta.", "Tamaño"],
     ],
     [36, 112, 42],
 )
@@ -373,7 +377,7 @@ pdf.table(
 pdf.h1("Flujo típico de uso")
 pdf.code_box("Mapa > Autocompletar > objetivo y parámetros > Ejecutar > resultados > Vista del Rodal > Exportar")
 pdf.bullet("Consejo 1",
-           "Use Autocompletar para obtener una línea de base realista del bosque en esa ubicación y luego ajuste "
+           "Use Autocompletar para obtener una estimación inicial del bosque en esa ubicación y luego ajuste "
            "manualmente si tiene datos de campo propios.")
 pdf.bullet("Consejo 2",
            "Para simular el crecimiento sin intervención, ponga un Año de Primera Cosecha mayor que la duración. "
@@ -382,7 +386,7 @@ pdf.bullet("Consejo 3",
            "Experimente con distintos ciclos de corta (5, 10, 20 años) para comparar su impacto en la biomasa y los "
            "índices de diversidad a largo plazo.")
 pdf.bullet("Consejo 4",
-           "El CSV de Obtener Datos incluye la fila completa de la parcela emparejada (variables ambientales, GEC, "
+           "El CSV de Obtener Datos incluye la fila completa del punto de la cuadrícula más cercano (variables ambientales, GEC, "
            "coordenadas); útil para análisis externos o para documentar el origen de los datos.")
 pdf.bullet("Consejo 5",
            "Para comparar dos escenarios en una presentación, exporte un video de cada uno con la misma vista y velocidad.")
@@ -392,8 +396,11 @@ pdf.h1("Limitaciones")
 pdf.bullet("Reclutamiento",
            "El modelo de reclutamiento tiene pocos datos de entrenamiento en bosque seco (2 parcelas) y montaña (5 parcelas). "
            "Interprete con cautela las simulaciones largas sin cosecha en esas zonas.")
-pdf.bullet("Parcela más cercana",
-           "Las variables ambientales son las de la parcela más cercana; lejos de las parcelas disponibles, los resultados son menos confiables.")
+pdf.bullet("Punto más cercano",
+           "Las variables ambientales y la zona ecológica son las del punto de la cuadrícula más cercano; lejos de los puntos disponibles, "
+           "los resultados son menos confiables. No hay puntos al sur de 15,3° S.")
+pdf.bullet("Datos de autocompletado",
+           "El rodal autocompletado es una estimación con la distribución diamétrica promedio de la zona, no una medición del sitio.")
 
 out = HERE / "MatrixPro_Peru_Guia_de_Uso.pdf"
 pdf.output(str(out))

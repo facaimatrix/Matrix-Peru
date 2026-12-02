@@ -18,7 +18,7 @@ Los resultados numéricos de las simulaciones no cambian respecto a 1.0.2 para l
 ## Para tener en cuenta
 
 - El modelo **no simula especies**. Las posiciones, copas y géneros de la Vista del Rodal son ilustrativos.
-- La máscara forestal es estricta: alrededor del 30 % de las parcelas de la base de datos (cerca de la mitad en zonas montañosas) quedan fuera. Puede elegir un punto cercano o ingresar el rodal manualmente.
+- La máscara forestal es estricta: alrededor del 30 % de los puntos de la base de datos (una cuadrícula de estimaciones, no parcelas medidas; cerca de la mitad en zonas montañosas) quedan fuera. Puede elegir un punto cercano o ingresar el rodal manualmente.
 - Se necesita conexión a Internet para el mapa y los gráficos.
 - Los instaladores no tienen firma digital; Windows o el antivirus pueden mostrar una advertencia.
 
