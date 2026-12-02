@@ -2,7 +2,8 @@
 // Stand View — animated picture of the simulated stand.
 // Uses stand-model.js (which trees exist when), assets/trees (PNG sprites) and
 // gif-encoder.js. Text comes from the T table in app.js.
-// Public API: StandView.load(simResult), StandView.clear(), StandView.relabel().
+// Public API: StandView.load(simResult), StandView.clear(), StandView.reset()
+// (clear + default settings), StandView.relabel().
 // ============================================================================
 const StandView = (() => {
   // Text in the active language; entries that take arguments are functions.
@@ -14,7 +15,7 @@ const StandView = (() => {
   const C = { bg: "#112527", head: "#091214", band: "#004643", plot: "#0A1416", text: "#FAF4D3",
     soft: "rgba(250,244,211,0.78)", faint: "rgba(250,244,211,0.58)", gold: "#D1AC00", peach: "#F6BE9A",
     cut: "#E08F2E", tag: "rgba(9,18,20,0.78)" };
-  const W = 1200, H = 640, SW = 862;          // logical canvas; scene width
+  const W = 1200, H = 550, SW = 862;          // logical canvas; scene width
   const ASSETS = "assets/trees/";
   const SNAG_YEARS = 4, STUMP_YEARS = 8;      // how long they stay visible
   // Ecozones the backend knows but that have no sprites of their own.
@@ -32,10 +33,14 @@ const StandView = (() => {
   let sim = null, stand = null, zone = null, zoneKey = null, loadToken = 0;
   let clock = 0, playing = false, hold = 0, raf = 0, lastTs = 0, busy = false, loading = false, relabelLater = false;
   let dirty = true;
-  const defaults = { areaHa: 1, seed: 1, view: "persp", speed: 2, loop: true, snags: true, stumps: true,
+  const defaults = { areaHa: 1, seed: 1, view: "persp", speed: 2, loop: true, snags: true, stumps: true, spin: false,
     az: 0.5, pitch: 0.21, zoom: 1, gifw: 1000, gifn: 120, vidw: 1920, shapes: "genus",
-    compMode: "mix", comp: null, domGenus: null, domPct: 80, listText: "" };
+    compMode: "mix", comp: null, domGenus: null, domPct: 80, listText: "", expOpen: true };
   const opt = { ...defaults };
+  // Automatic rotation around the stand (perspective only), radians per second.
+  const SPIN = 12 * Math.PI / 180;
+  const spinning = () => opt.spin && opt.view === "persp";
+  let drag = null;                            // mouse orbit in progress
   const images = new Map(), derived = new Map();
 
   // ── Sprites ───────────────────────────────────────────────────────────────
@@ -69,7 +74,16 @@ const StandView = (() => {
     const zg = genera && genera.zones[zoneKey];
     return zg ? zg.height_m[c] / zone.classes[c].height_m : 1;
   }
-  const topHeight = () => zone.classes[12].height_m * stretch(12) * (genera ? 1.15 : 1);
+  // Tallest tree this stand ever has (m): the views are framed around it.
+  let tallest = { stand: null, shapes: "", h: 0 };
+  function topHeight() {
+    if (tallest.stand !== stand || tallest.shapes !== opt.shapes) {
+      let h = 5;
+      for (const t of stand.trees) h = Math.max(h, lookOf(t, StandModel.topClass(t)).h * t.vig);
+      tallest = { stand, shapes: opt.shapes, h };
+    }
+    return tallest.h;
+  }
   function loadImage(file) {
     if (images.has(file)) return Promise.resolve();
     return new Promise((res, rej) => {
@@ -148,11 +162,22 @@ const StandView = (() => {
 
   // ── Perspective scene ─────────────────────────────────────────────────────
   function camera() {
-    const S = stand.side, f = 720, D = Math.max(S * 1.42, 98) / opt.zoom, hTop = topHeight();
+    const S = stand.side, hTop = topHeight(), D0 = Math.max(S * 1.5, hTop * 3), D = D0 / opt.zoom;
     const ca = Math.cos(opt.az), sa = Math.sin(opt.az), cp = Math.cos(opt.pitch), sp = Math.sin(opt.pitch);
-    const h0 = hTop * 0.36, cx = SW / 2, cy = H * 0.54;
+    const h0 = hTop * 0.36, cx = SW / 2;
+    // Frame the whole plot and its tallest trees, the same from every direction
+    // so that the picture does not breathe while turning.
+    const ext = { x: 0, lo: Infinity, hi: -Infinity };
+    for (const [r, h] of [[0.707, 0], [0.6, hTop]]) for (let a = 0; a < 24; a++) {
+      const X = r * S * Math.cos(a * Math.PI / 12), dz = r * S * Math.sin(a * Math.PI / 12) + D0 * cp, dh = h - (h0 + D0 * sp);
+      const depth = dz * cp - dh * sp, up = (dz * sp + dh * cp) / depth;
+      ext.x = Math.max(ext.x, Math.abs(X / depth)); ext.lo = Math.min(ext.lo, up); ext.hi = Math.max(ext.hi, up);
+    }
+    const T = 16, B = 18;                       // margins above and below
+    const f = Math.min((SW / 2 - 20) / ext.x, (H - T - B) / (ext.hi - ext.lo));
+    const cy = T + (H - T - B) / 2 + f * (ext.hi + ext.lo) / 2;
     return {
-      horizon: cy - f * Math.tan(opt.pitch), vs: cp, sp,
+      f, horizon: cy - f * Math.tan(opt.pitch), vs: cp, sp,
       near: D - S * 0.7, far: D + S * 0.7,
       project(x, y, h = 0) {
         const X = x * ca - y * sa, Z = x * sa + y * ca;
@@ -164,19 +189,19 @@ const StandView = (() => {
   }
   const path = (g, pts) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); };
 
-  function backdrop(g, horizon) {
+  function backdrop(g, horizon, f = 750) {
     const L = LOOK[zoneKey];
     let gr = g.createLinearGradient(0, 0, 0, Math.max(10, horizon));
     gr.addColorStop(0, L.sky[0]); gr.addColorStop(1, L.sky[1]);
     g.fillStyle = gr; g.fillRect(0, 0, SW, H);
-    // distant ridge (scenery only); it turns with the camera
+    // distant ridge (scenery only); it turns with the camera, seamlessly over 360°
     const amp = zoneKey === "SA_16" ? 90 : zoneKey === "SA_13" ? 26 : 12;
     for (let k = 0; k < 2; k++) {
       g.fillStyle = L.hill; g.globalAlpha = 0.32 + 0.3 * k;
       g.beginPath(); g.moveTo(0, horizon + 2);
       for (let x = 0; x <= SW; x += 6) {
-        const u = x / 150 + opt.az * 5 + k * 9;
-        const v = 0.5 + 0.25 * Math.sin(u) + 0.15 * Math.sin(u * 2.3 + 1) + 0.06 * Math.sin(u * 7) + 0.04 * Math.sin(u * 17);
+        const u = (x / f + opt.az) * 5 + k * 9;
+        const v = 0.5 + 0.25 * Math.sin(u) + 0.15 * Math.sin(u * 2.2 + 1) + 0.06 * Math.sin(u * 7) + 0.04 * Math.sin(u * 17);
         g.lineTo(x, horizon - amp * v * (1 - 0.4 * k) - 4);
       }
       g.lineTo(SW, horizon + 2); g.fill();
@@ -188,7 +213,7 @@ const StandView = (() => {
   }
 
   let litter = null;
-  const scenery = { key: "", canvas: document.createElement("canvas") };
+  const scenery = { key: "", last: "", canvas: document.createElement("canvas") };
   function ground(g, cam) {
     const L = LOOK[zoneKey], h = stand.side / 2;
     const corners = [[-h, -h], [h, -h], [h, h], [-h, h]];
@@ -211,7 +236,7 @@ const StandView = (() => {
   }
   // Corner range poles, banded every 10 m, for scale.
   function pole(g, cam, x, y) {
-    for (let h = 0; h < 40; h += 10) {
+    for (let h = 0, top = Math.max(10, 10 * Math.round(topHeight() / 10)); h < top; h += 10) {
       const a = cam.project(x, y, h), b = cam.project(x, y, h + 10);
       g.strokeStyle = (h / 10) % 2 ? "#c0392b" : "#ffffff"; g.lineWidth = Math.max(1.5, 0.28 * a.s);
       g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
@@ -245,17 +270,20 @@ const StandView = (() => {
 
   function drawPerspective(g, time) {
     const cam = camera(), h = stand.side / 2;
-    // Sky and ground only change with the camera: keep them on their own layer.
-    const k = g.getTransform().a, key = [opt.az, opt.pitch, opt.zoom, stand.side, zoneKey, k].join();
-    if (scenery.key !== key) {
-      const c = scenery.canvas;
-      c.width = Math.ceil(SW * k); c.height = Math.ceil(H * k);
+    // Sky and ground only change with the camera: keep them on their own layer,
+    // except while the camera moves, when drawing them directly is much faster.
+    const k = g.getTransform().a, key = [opt.az, opt.pitch, opt.zoom, stand.side, topHeight(), zoneKey, k].join();
+    if (scenery.key !== key && scenery.last === key) {
+      const c = scenery.canvas, cw = Math.ceil(SW * k), ch = Math.ceil(H * k);
+      if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }   // backdrop covers it all
       const sg = c.getContext("2d");
       sg.setTransform(k, 0, 0, k, 0, 0);
-      backdrop(sg, cam.horizon); ground(sg, cam);
+      backdrop(sg, cam.horizon, cam.f); ground(sg, cam);
       scenery.key = key;
     }
-    g.drawImage(scenery.canvas, 0, 0, scenery.canvas.width / k, scenery.canvas.height / k);
+    scenery.last = key;
+    if (scenery.key === key) g.drawImage(scenery.canvas, 0, 0, scenery.canvas.width / k, scenery.canvas.height / k);
+    else { backdrop(g, cam.horizon, cam.f); ground(g, cam); }
     const corners = [[-h, -h], [h, -h], [h, h], [-h, h]];
     const items = visible(time).map(o => ({ o, p: cam.project(o.tr.x, o.tr.y) })).filter(i => i.p.d > 4);
     // shadows first so they never cover a stem
@@ -276,21 +304,22 @@ const StandView = (() => {
 
   // ── Profile: side view of a strip through the plot ────────────────────────
   function drawProfile(g, time) {
-    const base = H - 74, s = Math.min((SW - 90) / stand.side, (H - 150) / (topHeight() * 1.12));
-    const x0 = SW / 2 - s * stand.side / 2, depth = stand.side / 5;
+    // As large as the tallest tree allows, showing at least half of the plot's width.
+    const base = H - 52, hTop = topHeight(), s = Math.min((SW - 90) / (0.5 * stand.side), (base - 24) / hTop);
+    const len = Math.min(stand.side, (SW - 90) / s), x0 = SW / 2 - s * len / 2, depth = stand.side / 5;
     backdrop(g, base - 40);
     g.fillStyle = LOOK[zoneKey].ground; g.fillRect(0, base - 12, SW, H);
     g.font = "11px Segoe UI, sans-serif"; g.lineWidth = 1;
-    for (let h = 0; h <= topHeight() + 3; h += 5) {
-      g.strokeStyle = "rgba(13,33,55,0.16)"; g.beginPath(); g.moveTo(x0 - 8, base - h * s); g.lineTo(x0 + s * stand.side + 8, base - h * s); g.stroke();
+    for (let h = 0; h <= hTop + 3; h += 5) {
+      g.strokeStyle = "rgba(13,33,55,0.16)"; g.beginPath(); g.moveTo(x0 - 8, base - h * s); g.lineTo(x0 + s * len + 8, base - h * s); g.stroke();
       g.fillStyle = "#0d2137"; g.textAlign = "right"; g.fillText(h + " m", x0 - 12, base - h * s + 4);
     }
-    const items = visible(time).filter(o => Math.abs(o.tr.y) <= depth / 2).sort((a, b) => b.tr.y - a.tr.y);
+    const items = visible(time).filter(o => Math.abs(o.tr.y) <= depth / 2 && Math.abs(o.tr.x) <= len / 2).sort((a, b) => b.tr.y - a.tr.y);
     for (const o of items) {
       const z = (o.tr.y + depth / 2) / depth;                  // 1 = far side
-      drawTree(g, o, x0 + (o.tr.x + stand.side / 2) * s, base - z * 12 + 6, s, 1, Math.round(3 * z));
+      drawTree(g, o, x0 + (o.tr.x + len / 2) * s, base - z * 12 + 6, s, 1, Math.round(3 * z));
     }
-    caption(g, tx("sv_cap_profile", stand.side.toFixed(0), depth.toFixed(0)));
+    caption(g, tx("sv_cap_profile", len.toFixed(0), depth.toFixed(0)));
   }
 
   // ── Overhead: crowns from above ───────────────────────────────────────────
@@ -328,7 +357,7 @@ const StandView = (() => {
   }
   function drawOverhead(g, time) {
     g.fillStyle = LOOK[zoneKey].out[0]; g.fillRect(0, 0, SW, H);
-    const s = (H - 92) / stand.side, cx = SW / 2, cy = H / 2 - 12, half = stand.side * s / 2;
+    const s = (H - 60) / stand.side, cx = SW / 2, cy = H / 2 - 10, half = stand.side * s / 2;
     g.fillStyle = LOOK[zoneKey].ground; g.fillRect(cx - half, cy - half, 2 * half, 2 * half);
     g.save(); g.beginPath(); g.rect(cx - half, cy - half, 2 * half, 2 * half); g.clip();
     crowns(g, visible(time), cx, cy, s, false);
@@ -351,38 +380,38 @@ const StandView = (() => {
     const y0 = Math.floor(time), y = time - y0 > GROW_END ? y0 + 1 : y0, x = SW + 18, w = W - SW - 36;
     const cutYear = sim.harvest_years.includes(y) && total(sim.harv_mat, y) > 0;
     g.fillStyle = C.bg; g.fillRect(SW, 0, W - SW, H);
-    g.fillStyle = C.head; g.fillRect(SW, 0, W - SW, 66);
+    g.fillStyle = C.head; g.fillRect(SW, 0, W - SW, 50);
     g.fillStyle = C.gold; g.fillRect(SW, 0, W - SW, 2);
-    g.textAlign = "left"; g.fillStyle = C.text; g.font = "700 30px Segoe UI, sans-serif";
-    g.fillText(tx("sv_year", y), x, 44);
+    g.textAlign = "left"; g.fillStyle = C.text; g.font = "700 27px Segoe UI, sans-serif";
+    g.fillText(tx("sv_year", y), x, 35);
     g.font = "12px Segoe UI, sans-serif"; g.fillStyle = C.peach; g.textAlign = "right";
-    g.fillText(tx("sv_of", sim.sim_l), x + w, 28); g.fillText(sim.gec, x + w, 46);
+    g.fillText(tx("sv_of", sim.sim_l), x + w, 22); g.fillText(sim.gec, x + w, 39);
     g.textAlign = "left";
-    g.fillStyle = cutYear ? C.cut : C.band; g.fillRect(SW, 66, W - SW, 24);
+    g.fillStyle = cutYear ? C.cut : C.band; g.fillRect(SW, 50, W - SW, 22);
     g.font = "600 12px Segoe UI, sans-serif"; g.fillStyle = cutYear ? C.head : C.text;
-    g.fillText(cutYear ? tx("sv_harvest", total(sim.harv_mat, y).toFixed(1)) : zoneLabel(), x, 82);
+    g.fillText(cutYear ? tx("sv_harvest", total(sim.harv_mat, y).toFixed(1)) : zoneLabel(), x, 65);
 
     const died = sim.mort_mat ? total(sim.mort_mat, y) : null, rec = sim.rec_vec ? sim.rec_vec[y] : null;
     const rows = [[tx("sv_trees"), total(sim.tph_mat, y).toFixed(1), "/ha"], [tx("sv_ba"), total(sim.ba_mat, y).toFixed(2), "m²/ha"],
       [tx("sv_agb"), total(sim.agb_mat, y).toFixed(1), "Mg/ha"],
       [tx("sv_recruited"), rec === null ? "–" : rec.toFixed(1), "/ha"], [tx("sv_died"), died === null ? "–" : died.toFixed(1), "/ha"]];
     rows.forEach((r, i) => {
-      const yy = 110 + i * 19;
+      const yy = 90 + i * 17;
       g.font = "12px Segoe UI, sans-serif"; g.fillStyle = C.soft; g.textAlign = "left"; g.fillText(r[0], x, yy);
       g.font = "700 13px Segoe UI, sans-serif"; g.fillStyle = C.text; g.textAlign = "right"; g.fillText(r[1], x + w - 42, yy);
       g.font = "11px Segoe UI, sans-serif"; g.fillStyle = C.faint; g.textAlign = "left"; g.fillText(r[2], x + w - 38, yy);
     });
 
     // diameter distribution
-    let by = 216;
+    let by = 182;
     g.font = "600 12px Segoe UI, sans-serif"; g.fillStyle = C.gold; g.fillText(tx("sv_dist"), x, by);
     g.font = "10px Segoe UI, sans-serif"; g.fillStyle = C.faint; g.textAlign = "right"; g.fillText(tx("sv_sqrt"), x + w, by); g.textAlign = "left";
     by += 8;
     const maxV = Math.sqrt(series.maxClass), bx = x + 42, bw = w - 42 - 44;
     for (let c = 0; c < 13; c++) {
-      const v = sim.tph_mat[y][c], yy = by + c * 16, hh = 12;
+      const v = sim.tph_mat[y][c], yy = by + c * 13.5, hh = 10;
       g.font = "11px Segoe UI, sans-serif"; g.fillStyle = C.soft; g.textAlign = "right";
-      g.fillText(sim.dbh_classes[c].replace(">=", "≥"), bx - 6, yy + 10);
+      g.fillText(sim.dbh_classes[c].replace(">=", "≥"), bx - 6, yy + 9);
       g.fillStyle = CLASS_COL[c]; g.fillRect(bx, yy, bw * Math.sqrt(v) / maxV, hh);
       const hv = sim.harv_mat[y][c];
       if (hv > 0) {                                           // cut this year, stacked
@@ -394,15 +423,15 @@ const StandView = (() => {
         g.fillStyle = C.bg; g.fillRect(tx0 - 2, yy - 1, 4, hh + 2);
         g.fillStyle = "#ffffff"; g.fillRect(tx0 - 1, yy - 1, 2, hh + 2);
       }
-      g.fillStyle = C.text; g.textAlign = "left"; g.fillText(v >= 10 ? v.toFixed(0) : v.toFixed(1), x + w - 38, yy + 10);
+      g.fillStyle = C.text; g.textAlign = "left"; g.fillText(v >= 10 ? v.toFixed(0) : v.toFixed(1), x + w - 38, yy + 9);
     }
     if (sim.harvest_years.length) {
       g.font = "10px Segoe UI, sans-serif"; g.fillStyle = C.faint; g.textAlign = "left";
-      g.fillText(tx("sv_legend"), x, by + 13 * 16 + 10);
+      g.fillText(tx("sv_legend"), x, by + 13 * 13.5 + 9);
     }
 
     // overhead mini-map + basal-area trace
-    const my = 468, ms = 140;
+    const my = 404, ms = 114;
     g.font = "600 12px Segoe UI, sans-serif"; g.fillStyle = C.gold; g.textAlign = "left";
     g.fillText(tx("sv_map"), x, my - 8); g.fillText(tx("sv_trace"), x + ms + 20, my - 8);
     g.fillStyle = LOOK[zoneKey].ground; g.fillRect(x, my, ms, ms);
@@ -450,6 +479,9 @@ const StandView = (() => {
   // scaling, so text and trees are drawn sharp instead of being stretched.
   const MAX_W = 3000;
   function fitCanvas(cv) {
+    // No taller than what leaves the play bar in view without scrolling.
+    const room = window.innerHeight - (cv.getBoundingClientRect().top + window.scrollY) - 62;
+    if (cv.offsetParent !== null) cv.style.maxWidth = Math.round(Math.max(260, room) * W / H) + "px";
     const border = cv.offsetWidth - cv.clientWidth;
     const css = cv.getBoundingClientRect().width - border;
     if (cv.width !== W && css < 1) return;      // tab hidden: keep what we have
@@ -555,7 +587,7 @@ const StandView = (() => {
   function compUi(zg) {
     if (!opt.domGenus) opt.domGenus = topGenus(zg);
     const o = (v, n, val) => `<option value="${v}"${v === val ? " selected" : ""}>${n}</option>`;
-    return `<div class="sv-bar" id="sv_comprow">
+    return `<div id="sv_comprow">
         <label class="sv-opt">${tx("sv_comp")}<select id="sv_comp">${[["mix", "sv_comp_mix"], ["dom", "sv_comp_dom"], ["list", "sv_comp_list"]].map(([v, k]) => o(v, tx(k), opt.compMode)).join("")}</select></label>
         <span class="sv-opt" id="sv_domrow"><select id="sv_dom" aria-label="${tx("sv_comp_dom")}">${genusGroups(zg).map(([l, ns]) =>
           `<optgroup label="${l}">${ns.map(n => o(n, n, opt.domGenus)).join("")}</optgroup>`).join("")}</select>
@@ -563,11 +595,11 @@ const StandView = (() => {
         <span class="sv-opt" id="sv_listrow"><textarea id="sv_list" rows="3" spellcheck="false" placeholder="${tx("sv_comp_hint")}" aria-label="${tx("sv_comp_list")}"></textarea>
           <button id="sv_listgo">${tx("sv_comp_apply")}</button></span>
         <div id="sv_compmsg" class="sv-compmsg"></div>
-        <div class="sv-note">${tx("sv_comp_note")}</div>
       </div>`;
   }
   function showComp() {
     $("sv_comprow").style.display = opt.shapes === "genus" ? "" : "none";
+    $("sv_compnote").style.display = opt.shapes === "genus" && opt.compMode !== "mix" ? "" : "none";
     $("sv_domrow").style.display = opt.compMode === "dom" ? "" : "none";
     $("sv_listrow").style.display = opt.compMode === "list" ? "" : "none";
   }
@@ -592,38 +624,50 @@ const StandView = (() => {
     const zg = genera && genera.zones[zoneKey];
     const chk = (id, label, on) => `<label class="sv-chk"><input type="checkbox" id="${id}" ${on ? "checked" : ""}> ${label}</label>`;
     message(`
-    <div class="card card-accent-green">
-      <div class="sec-hdr"><span class="hdr-icon">🎬</span> ${tx("sv_title")}
-        <span class="sv-actions">
-          <button class="btn-dl" id="sv_png">${tx("sv_png")}</button>
-          <button class="btn-dl" id="sv_gif">${tx("sv_gif")}</button>
-          <button class="btn-dl" id="sv_mp4">${tx("sv_mp4")}</button></span></div>
-      <canvas id="sv_canvas" tabindex="0" aria-label="${tx("sv_aria")}"></canvas>
-      <div class="sv-bar">
-        <button id="sv_first" title="${tx("sv_first")}">⏮</button>
-        <button id="sv_prev" title="${tx("sv_prev")}">◀</button>
-        <button id="sv_play" class="sv-play" title="${tx("sv_play_tip")}">${tx(playing ? "sv_pause" : "sv_play")}</button>
-        <button id="sv_next" title="${tx("sv_next")}">▶</button>
-        <input type="range" id="sv_year" min="0" max="${sim.sim_l}" step="1" value="${Math.floor(clock)}" aria-label="${tx("chart_year")}">
-        <span id="sv_lbl">${tx("sv_year", Math.floor(clock))}</span>
+    <div class="card card-accent-green sv-card">
+      <div class="sv-layout">
+        <div class="sv-main">
+          <canvas id="sv_canvas" tabindex="0" aria-label="${tx("sv_aria")}"></canvas>
+          <div class="sv-bar">
+            <button id="sv_first" title="${tx("sv_first")}">⏮</button>
+            <button id="sv_prev" title="${tx("sv_prev")}">◀</button>
+            <button id="sv_play" class="sv-play" title="${tx("sv_play_tip")}">${tx(playing ? "sv_pause" : "sv_play")}</button>
+            <button id="sv_next" title="${tx("sv_next")}">▶</button>
+            <input type="range" id="sv_year" min="0" max="${sim.sim_l}" step="1" value="${Math.floor(clock)}" aria-label="${tx("chart_year")}">
+            <span id="sv_lbl">${tx("sv_year", Math.floor(clock))}</span>
+          </div>
+        </div>
+        <div class="sv-side">
+          ${sel("sv_view", tx("sv_view"), [["persp", tx("sv_persp")], ["profile", tx("sv_profile")], ["overhead", tx("sv_overhead")]], opt.view)}
+          ${sel("sv_area", tx("sv_plot"), [[1, "1 ha (100 × 100 m)"], [0.25, "¼ ha (50 × 50 m)"]], opt.areaHa)}
+          ${sel("sv_speed", tx("sv_speed"), [0.5, 1, 2, 5, 10].map(s => [s, tx("sv_rate", s)]), opt.speed)}
+          ${zg ? sel("sv_shapes", tx("sv_shapes"), [["genus", tx("sv_by_genus")], ["generic", tx("sv_generic")]], opt.shapes) : ""}
+          ${zg ? compUi(zg) : ""}
+          <div class="sv-checks">
+            ${chk("sv_spin", tx("sv_spin"), opt.spin)}
+            ${chk("sv_loop", tx("sv_loop"), opt.loop)}
+            ${chk("sv_snags", tx("sv_snags"), opt.snags)}
+            ${chk("sv_stumps", tx("sv_stumps"), opt.stumps)}
+          </div>
+          <div class="sv-btns">
+            <button id="sv_seed" title="${tx("sv_layout_tip")}">${tx("sv_layout")}</button>
+            <button id="sv_cam">${tx("sv_reset")}</button>
+          </div>
+          <div class="sv-btns sv-exports">
+            <button class="btn-dl" id="sv_png" title="${tx("sv_png_tip")}">${tx("sv_png")}</button>
+            <button class="btn-dl" id="sv_gif" title="${tx("sv_gif_tip")}">${tx("sv_gif")}</button>
+            <button class="btn-dl" id="sv_mp4" title="${tx("sv_mp4_tip")}">${tx("sv_mp4")}</button>
+          </div>
+          <div id="sv_status" class="sv-status"></div>
+          <details id="sv_exp"${opt.expOpen ? " open" : ""}><summary>${tx("sv_exp")}</summary>
+            ${sel("sv_gifw", tx("sv_gifw"), [800, 1000, 1200].map(n => [n, n + " px"]), opt.gifw)}
+            ${sel("sv_gifn", tx("sv_gifn"), [[60, tx("sv_upto", 60)], [120, tx("sv_upto", 120)], [600, tx("sv_every")]], opt.gifn)}
+            ${sel("sv_vidw", tx("sv_vidw"), [[1200, "1200 × 550"], [1920, "1920 × 880"]], opt.vidw)}
+          </details>
+        </div>
       </div>
-      <div class="sv-bar">
-        ${sel("sv_view", tx("sv_view"), [["persp", tx("sv_persp")], ["profile", tx("sv_profile")], ["overhead", tx("sv_overhead")]], opt.view)}
-        ${sel("sv_area", tx("sv_plot"), [[1, "1 ha (100 × 100 m)"], [0.25, "¼ ha (50 × 50 m)"]], opt.areaHa)}
-        ${zg ? sel("sv_shapes", tx("sv_shapes"), [["genus", tx("sv_by_genus")], ["generic", tx("sv_generic")]], opt.shapes) : ""}
-        ${sel("sv_speed", tx("sv_speed"), [0.5, 1, 2, 5, 10].map(s => [s, tx("sv_rate", s)]), opt.speed)}
-        ${sel("sv_gifw", tx("sv_gifw"), [800, 1000, 1200].map(n => [n, n + " px"]), opt.gifw)}
-        ${sel("sv_gifn", tx("sv_gifn"), [[60, tx("sv_upto", 60)], [120, tx("sv_upto", 120)], [600, tx("sv_every")]], opt.gifn)}
-        ${sel("sv_vidw", tx("sv_vidw"), [[1200, "1200 × 640"], [1920, "1920 × 1024"]], opt.vidw)}
-        ${chk("sv_loop", tx("sv_loop"), opt.loop)}
-        ${chk("sv_snags", tx("sv_snags"), opt.snags)}
-        ${chk("sv_stumps", tx("sv_stumps"), opt.stumps)}
-        <button id="sv_seed" title="${tx("sv_layout_tip")}">${tx("sv_layout")}</button>
-        <button id="sv_cam">${tx("sv_reset")}</button>
-      </div>
-      ${zg ? compUi(zg) : ""}
-      <div id="sv_status" class="sv-status"></div>
       <div class="sv-note">${tx("sv_note")} ${zg ? tx("sv_note_genus", zg.trees, zg.plots, Math.round(100 * zg.drawn_by_genus)) : tx("sv_note_generic")}</div>
+      ${zg ? `<div class="sv-note" id="sv_compnote">${tx("sv_comp_note")}</div>` : ""}
     </div>`);
 
     const cv = $("sv_canvas");
@@ -637,18 +681,22 @@ const StandView = (() => {
     const on = (id, key, conv, rebuildToo) => $(id).addEventListener("change", (e) => {
       opt[key] = conv(e.target); if (rebuildToo) { rebuild(); if (zg) compMessage(compSummary()); } dirty = true;
     });
-    on("sv_view", "view", e => e.value); on("sv_area", "areaHa", e => +e.value, true); on("sv_speed", "speed", e => +e.value);
+    const showSpin = () => { $("sv_spin").parentElement.style.display = opt.view === "persp" ? "" : "none"; };
+    on("sv_view", "view", e => e.value); $("sv_view").addEventListener("change", showSpin); showSpin();
+    on("sv_spin", "spin", e => e.checked);
+    on("sv_area", "areaHa", e => +e.value, true); on("sv_speed", "speed", e => +e.value);
     if (zg) { on("sv_shapes", "shapes", e => e.value); $("sv_shapes").addEventListener("change", showComp); wireComp(); }
     on("sv_gifw", "gifw", e => +e.value); on("sv_gifn", "gifn", e => +e.value);
     on("sv_vidw", "vidw", e => +e.value);
     on("sv_loop", "loop", e => e.checked); on("sv_snags", "snags", e => e.checked); on("sv_stumps", "stumps", e => e.checked);
+    $("sv_exp").ontoggle = (e) => { opt.expOpen = e.target.open; };
     $("sv_seed").onclick = () => { opt.seed = 1 + Math.floor(Math.random() * 1e9); rebuild(); if (zg) compMessage(compSummary()); };
     $("sv_cam").onclick = () => { opt.az = defaults.az; opt.pitch = defaults.pitch; opt.zoom = 1; dirty = true; };
     $("sv_png").onclick = exportPng;
     $("sv_gif").onclick = exportGif;
     $("sv_mp4").onclick = exportVideo;
 
-    let drag = null;
+    drag = null;
     cv.onpointerdown = (e) => { if (opt.view !== "persp" || busy) return; drag = [e.clientX, e.clientY, opt.az, opt.pitch]; cv.setPointerCapture(e.pointerId); };
     cv.onpointermove = (e) => {
       if (!drag) return;
@@ -697,6 +745,7 @@ const StandView = (() => {
         if (clock >= sim.sim_l) { clock = sim.sim_l; hold = 1.5; }
       }
     }
+    if (spinning() && !drag) { opt.az += SPIN * dt; dirty = true; }
     fitCanvas(cv);
     if (!dirty) return;
     dirty = false;
@@ -744,17 +793,24 @@ const StandView = (() => {
     const k = width / W, w = width, h = Math.round(H * k);
     const c = document.createElement("canvas"); c.width = w; c.height = h;
     const g = c.getContext("2d", { willReadFrequently: true });
-    const grab = (y) => { draw(g, y, k); return g.getImageData(0, 0, w, h).data; };
-    const years = gifYears(maxFrames), pick = new Set([0, years.length - 1]);
+    const years = gifYears(maxFrames), az0 = opt.az;
+    // Rotating: one full turn over the whole GIF, so that it loops without a jump;
+    // part of a turn when there are too few frames for that to look smooth.
+    const turn = spinning() ? Math.min(2 * Math.PI / years.length, Math.PI / 30) : 0;
+    const grab = (i) => {
+      try { opt.az = az0 + turn * i; draw(g, years[i], k); } finally { opt.az = az0; }
+      return g.getImageData(0, 0, w, h).data;
+    };
+    const pick = new Set([0, years.length - 1]);
     for (let i = 1; i < 6; i++) pick.add(Math.floor(i * years.length / 6));
     const firstCut = years.findIndex(y => sim.harvest_years.includes(y));
     if (firstCut >= 0) pick.add(firstCut);
-    const enc = GifEncoder(w, h, GifEncoder.palette([...pick].map(i => grab(years[i]))));
+    const enc = GifEncoder(w, h, GifEncoder.palette([...pick].map(grab)));
     for (let i = 0; i < years.length; i++) {
       const y = years[i], gap = i + 1 < years.length ? years[i + 1] - y : 0;
       let delay = gap ? Math.min(1500, Math.max(60, 1000 * gap / opt.speed)) : 2500;
       if (sim.harvest_years.includes(y)) delay = Math.min(2500, delay * 1.6);
-      enc.add(grab(y), delay);
+      enc.add(grab(i), delay);
       if (onProgress) onProgress(i + 1, years.length);
       await new Promise(r => setTimeout(r));   // keep the window responsive
     }
@@ -775,6 +831,7 @@ const StandView = (() => {
 
   async function makeVideo(width, onProgress) {
     const k = width / W, w = width, h = Math.round(H * k), plan = videoPlan();
+    const spin = spinning(), az0 = opt.az;
     const enc = await Mp4Encoder.create(w, h, FPS, width > 1400 ? 10e6 : 5e6);
     if (!enc) throw new Error(tx("sv_err_video"));
     try {
@@ -782,7 +839,9 @@ const StandView = (() => {
       const g = c.getContext("2d");
       for (let i = 0; i < plan.frames; i++) {
         const j = Math.max(0, Math.min(plan.run, i - HOLD_START * FPS));
-        if (i === 0 || (j > 0 && i <= HOLD_START * FPS + plan.run)) draw(g, plan.run ? sim.sim_l * j / plan.run : 0, k);
+        if (spin || i === 0 || (j > 0 && i <= HOLD_START * FPS + plan.run)) {
+          try { if (spin) opt.az = az0 + SPIN * i / FPS; draw(g, plan.run ? sim.sim_l * j / plan.run : 0, k); } finally { opt.az = az0; }
+        }
         await enc.add(c);
         if (onProgress) onProgress(i + 1, plan.frames);
         if (i % 2) await pause();              // keep the window responsive
@@ -869,6 +928,7 @@ const StandView = (() => {
     loadToken++; playing = false; stand = null; loading = false;
     relabel();
   }
+  function reset() { Object.assign(opt, defaults); clear(); }
   // Redo all text in the active language, keeping year, view and settings.
   function relabel() {
     if (busy && stand) { relabelLater = true; return; }        // after the export
@@ -876,6 +936,6 @@ const StandView = (() => {
     if (loading || !stand) message(`<div class="out-empty"><p>${tx(loading ? "sv_loading" : "sv_empty")}</p></div>`);
     else { buildUi(); dirty = true; }
   }
-  return { load, clear, relabel, makeGif, makeVideo,
+  return { load, clear, reset, relabel, makeGif, makeVideo,
     debug: () => ({ stand, zone, sim, opt, draw, set: (time, o) => { Object.assign(opt, o || {}); clock = time; dirty = true; } }) };
 })();

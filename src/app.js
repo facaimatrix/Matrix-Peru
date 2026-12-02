@@ -20,17 +20,20 @@ const T = {
     sec_params: " Parámetros de Simulación",
     lbl_sim_length: "Duración de Simulación (años)",
     lbl_first_harvest: "Año de Primera Cosecha", lbl_cutting_cycle: "Ciclo de Corta (años)",
+    btn_reset: "↺&nbsp; Reiniciar",
+    reset_confirm: "¿Empezar de cero? Se borrarán los datos ingresados y los resultados de la simulación.",
+    reset_yes: "Sí, empezar de cero", reset_no: "Cancelar",
     btn_run: "▶&nbsp; Ejecutar Simulación", btn_get_data: "⬇&nbsp; Obtener Datos",
     sub_tph: "🌳 Árboles por Hectárea", sub_ba: "📐 Área Basal",
     sub_agb: "🌿 Biomasa", sub_div: "📊 Índices de Diversidad",
     loading: "Cargando…", data_error: "Error de datos",
-    ready: (n) => `Listo — ${n} parcelas`,
+    ready: (n) => `Listo — ${n} puntos de datos`,
     err_lat_range: "Latitud fuera del rango de Perú",
     err_lon_range: "Longitud fuera del rango de Perú",
     err_enter_coords: "⚠ Por favor ingrese Latitud y Longitud primero.",
     err_outside_forest_autofill: "⚠ El punto está fuera del área forestal — autocompletar no disponible.",
     err_outside_forest_warn: "⚠ El punto seleccionado está fuera del área forestal — valores del rodal establecidos en cero.",
-    ok_autofill: (km) => `✅ Rodal inicial completado desde la parcela más cercana (~${km} km desde la ubicación ingresada).`,
+    ok_autofill: (km) => `✅ Rodal inicial estimado desde el punto de la cuadrícula más cercano (~${km} km). Es una estimación, no una parcela medida.`,
     err_no_coords: "Ingrese latitud y longitud primero.", err_outside_peru: "Las coordenadas están fuera del rango de Perú.",
     running: "Ejecutando…", err_sim: "⚠ Error de Simulación",
     chart_year: "Año", tph_chart_label: "Total Árboles/ha", tph_y: "Árboles / ha",
@@ -64,16 +67,17 @@ const T = {
     // Stand View
     sub_stand: "🎬 Vista del Rodal",
     sv_title: "Rodal Simulado en el Tiempo", sv_empty: "Ejecute una simulación para ver el rodal.",
-    sv_loading: "Cargando imágenes de árboles…", sv_png: "⬇ Guardar PNG", sv_gif: "⬇ Exportar GIF",
+    sv_loading: "Cargando imágenes de árboles…", sv_png: "⬇ PNG", sv_gif: "⬇ GIF",
+    sv_png_tip: "Guardar imagen PNG del año actual", sv_gif_tip: "Exportar animación GIF", sv_mp4_tip: "Exportar video MP4", sv_exp: "Opciones de exportación",
     sv_play: "▶ Reproducir", sv_pause: "⏸ Pausa", sv_play_tip: "Reproducir / pausa (espacio)",
     sv_first: "Primer año", sv_prev: "Año anterior", sv_next: "Año siguiente", sv_year: (y) => `Año ${y}`,
     sv_view: "Vista", sv_persp: "Perspectiva", sv_profile: "Perfil", sv_overhead: "Planta",
     sv_plot: "Parcela", sv_speed: "Velocidad", sv_rate: (v) => `${v} años/s`,
     sv_gifw: "Ancho GIF", sv_gifn: "Cuadros GIF", sv_upto: (n) => `hasta ~${n}`, sv_every: "cada año",
-    sv_loop: "Repetir", sv_snags: "Muertos en pie", sv_stumps: "Tocones",
-    sv_layout: "🎲 Nueva distribución", sv_layout_tip: "Nuevas posiciones aleatorias", sv_reset: "Restablecer vista",
+    sv_spin: "Rotación automática", sv_loop: "Repetir", sv_snags: "Muertos en pie", sv_stumps: "Tocones",
+    sv_layout: "🎲 Redistribuir", sv_layout_tip: "Nuevas posiciones aleatorias", sv_reset: "Restablecer vista",
     sv_aria: "Vista animada del rodal simulado",
-    sv_note: "Vista en perspectiva: arrastre para girar, rueda para acercar. Cada árbol dibujado es un árbol de la parcela: en cada año, el número por clase DAP es igual a los árboles/ha simulados × el área de la parcela, redondeado. El crecimiento, la mortalidad, el reclutamiento y la cosecha siguen las tasas del modelo.",
+    sv_note: "Vista en perspectiva: arrastre para girar, rueda para acercar. Con la rotación automática, el video también gira y el GIF da hasta una vuelta completa. Cada árbol dibujado es un árbol de la parcela: en cada año, el número por clase DAP es igual a los árboles/ha simulados × el área de la parcela, redondeado. El crecimiento, la mortalidad, el reclutamiento y la cosecha siguen las tasas del modelo.",
     sv_note_generic: "Las posiciones, formas de copa y alturas no son resultados del modelo y son ilustrativas.",
     sv_note_genus: (n, p, k) => `El modelo no simula especies: salvo que indique una composición, a cada árbol se le asigna un género según su frecuencia observada por zona ecológica y clase DAP en el inventario (${n} árboles, ${p} parcelas; ${k}% de los árboles se dibujan según su género y el resto con formas genéricas). La mezcla de géneros no responde a la cosecha ni al tiempo. Las alturas siguen las medianas del inventario; las posiciones, formas y anchos de copa son ilustrativos.`,
     sv_shapes: "Formas", sv_by_genus: "Por género", sv_generic: "Genéricas",
@@ -104,7 +108,7 @@ const T = {
     sv_illustrative: "Posiciones, formas de copa y alturas: ilustrativas.",
     sv_sprites_for: (z) => ` (imágenes de ${z})`,
     sv_zones: { SA_11: "Bosque lluvioso tropical", SA_13: "Bosque seco tropical", SA_16: "Sistema montañoso tropical" },
-    sv_encoding: (k) => `✕ Cancelar (${k}%)`, sv_mp4: "⬇ Exportar video", sv_vidw: "Tamaño video",
+    sv_encoding: (k) => `✕ Cancelar (${k}%)`, sv_mp4: "⬇ Video", sv_vidw: "Tamaño video",
     sv_ready: (t, f, m) => `${t} listo: ${f} cuadros, ${m}. Elija dónde guardarlo…`,
     sv_saved_mp4: (p, s, m) => `Guardado: ${p} (${s} s, ${m})`, sv_stopped: "Exportación cancelada.",
     sv_faster: (v) => `Velocidad aumentada a ${v} años/s para no superar 3 minutos.`,
@@ -131,17 +135,20 @@ const T = {
     sec_params: " Simulation Parameters",
     lbl_sim_length: "Simulation Length (years)",
     lbl_first_harvest: "Year of First Harvest", lbl_cutting_cycle: "Cutting Cycle (years)",
+    btn_reset: "↺&nbsp; Reset",
+    reset_confirm: "Start from scratch? The data you entered and the simulation results will be cleared.",
+    reset_yes: "Yes, start over", reset_no: "Cancel",
     btn_run: "▶&nbsp; Run Simulation", btn_get_data: "⬇&nbsp; Get Input Data",
     sub_tph: "🌳 Trees per Hectare", sub_ba: "📐 Basal Area",
     sub_agb: "🌿 Biomass", sub_div: "📊 Diversity Indices",
     loading: "Loading…", data_error: "Data error",
-    ready: (n) => `Ready — ${n} plots`,
+    ready: (n) => `Ready — ${n} data points`,
     err_lat_range: "Latitude outside Peru range",
     err_lon_range: "Longitude outside Peru range",
     err_enter_coords: "⚠ Please enter Latitude and Longitude first.",
     err_outside_forest_autofill: "⚠ Point is outside the forest area — autofill unavailable.",
     err_outside_forest_warn: "⚠ Selected point is outside the forest area — stand values set to zero.",
-    ok_autofill: (km) => `✅ Initial stand autofilled from closest plot (~${km} km from entered location).`,
+    ok_autofill: (km) => `✅ Initial stand estimated from the closest grid point (~${km} km away). It is an estimate, not a measured plot.`,
     err_no_coords: "Enter a latitude and longitude first.", err_outside_peru: "Coordinates are outside Peru's range.",
     running: "Running…", err_sim: "⚠ Simulation Error",
     chart_year: "Year", tph_chart_label: "Total Trees/ha", tph_y: "Trees / ha",
@@ -175,16 +182,17 @@ const T = {
     // Stand View
     sub_stand: "🎬 Stand View",
     sv_title: "Simulated Stand over Time", sv_empty: "Run a simulation to see the stand.",
-    sv_loading: "Loading tree images…", sv_png: "⬇ Save PNG", sv_gif: "⬇ Export GIF",
+    sv_loading: "Loading tree images…", sv_png: "⬇ PNG", sv_gif: "⬇ GIF",
+    sv_png_tip: "Save a PNG image of the current year", sv_gif_tip: "Export GIF animation", sv_mp4_tip: "Export MP4 video", sv_exp: "Export options",
     sv_play: "▶ Play", sv_pause: "⏸ Pause", sv_play_tip: "Play / pause (space)",
     sv_first: "First year", sv_prev: "Previous year", sv_next: "Next year", sv_year: (y) => `Year ${y}`,
     sv_view: "View", sv_persp: "Perspective", sv_profile: "Profile", sv_overhead: "Overhead",
     sv_plot: "Plot", sv_speed: "Speed", sv_rate: (v) => `${v} yr/s`,
     sv_gifw: "GIF width", sv_gifn: "GIF frames", sv_upto: (n) => `up to ~${n}`, sv_every: "every year",
-    sv_loop: "Loop", sv_snags: "Standing dead", sv_stumps: "Stumps",
+    sv_spin: "Auto-rotate", sv_loop: "Loop", sv_snags: "Standing dead", sv_stumps: "Stumps",
     sv_layout: "🎲 New layout", sv_layout_tip: "New random tree positions", sv_reset: "Reset view",
     sv_aria: "Animated view of the simulated stand",
-    sv_note: "Perspective view: drag to orbit, wheel to zoom. Each tree drawn is one tree on the plot: in every year the count in each DBH class equals the simulated trees/ha × plot area, rounded. Upgrowth, deaths, recruits and cut trees follow the model's own rates.",
+    sv_note: "Perspective view: drag to orbit, wheel to zoom. With auto-rotate, the video also rotates and the GIF makes up to one full turn. Each tree drawn is one tree on the plot: in every year the count in each DBH class equals the simulated trees/ha × plot area, rounded. Upgrowth, deaths, recruits and cut trees follow the model's own rates.",
     sv_note_generic: "Positions, crown shapes and tree heights are not model outputs and are illustrative.",
     sv_note_genus: (n, p, k) => `The model does not simulate species: unless you set a composition, each tree is given a genus from its observed frequency by ecozone and DBH class in the inventory (${n} trees, ${p} plots; ${k}% of trees are drawn by genus, the rest with generic shapes). The genus mix does not respond to harvest or time. Heights follow the inventory medians; positions, crown shapes and crown widths are illustrative.`,
     sv_shapes: "Shapes", sv_by_genus: "By genus", sv_generic: "Generic",
@@ -215,7 +223,7 @@ const T = {
     sv_illustrative: "Positions, crown shapes and heights are illustrative.",
     sv_sprites_for: (z) => ` (images for ${z})`,
     sv_zones: { SA_11: "Tropical rainforest", SA_13: "Tropical dry forest", SA_16: "Tropical mountain system" },
-    sv_encoding: (k) => `✕ Cancel (${k}%)`, sv_mp4: "⬇ Export video", sv_vidw: "Video size",
+    sv_encoding: (k) => `✕ Cancel (${k}%)`, sv_mp4: "⬇ Video", sv_vidw: "Video size",
     sv_ready: (t, f, m) => `${t} ready: ${f} frames, ${m}. Choose where to save it…`,
     sv_saved_mp4: (p, s, m) => `Saved ${p} (${s} s, ${m})`, sv_stopped: "Export cancelled.",
     sv_faster: (v) => `Speed raised to ${v} yr/s to stay under 3 minutes.`,
@@ -238,7 +246,7 @@ function translateErr(err) {
   const rules = [
     [/^Data not loaded yet$/, () => LANG === "es" ? "Los datos aún no se han cargado" : s],
     [/^No valid LAT\/LON rows in perudata\.csv$/, () => LANG === "es" ? "No hay filas válidas de LAT/LON en perudata.csv" : s],
-    [/^Matched plot has no GEC value$/, () => LANG === "es" ? "La parcela coincidente no tiene valor GEC" : s],
+    [/^Matched grid point has no GEC value$/, () => LANG === "es" ? "El punto de la cuadrícula no tiene valor GEC" : s],
     [/^Model requires 'D' but none was supplied$/, () => LANG === "es" ? "El modelo requiere 'D' pero no se proporcionó ninguno" : s],
     [/^Could not find '(.+)'\. Place it in src-tauri\/data\/ \(or next to the app\)\.$/,
       (m) => LANG === "es"
@@ -300,7 +308,7 @@ async function setWindowTitle() {
   } catch (_) { /* native title stays at the config default */ }
 }
 
-let APP_STATUS = "loading", APP_PLOTS = 0;
+let APP_STATUS = "loading", APP_POINTS = 0;
 
 function applyLang() {
   document.documentElement.lang = LANG;
@@ -313,7 +321,7 @@ function applyLang() {
   setWindowTitle();
   // status text
   const st = document.getElementById("status_text");
-  if (APP_STATUS === "ready") st.textContent = T[LANG].ready(APP_PLOTS);
+  if (APP_STATUS === "ready") st.textContent = T[LANG].ready(APP_POINTS);
   else if (APP_STATUS === "error") st.textContent = t("data_error");
   else st.textContent = t("loading");
   // lang button active states
@@ -338,6 +346,9 @@ let depFeatures = null;// raw GeoJSON features for point-in-polygon
 let marker = null;
 let IS_FOREST = true;  // tracks whether the current point is inside the forest mask
 let map = null;
+const MAP_VIEW = [[-9.5, -75.0], 5];
+let RUN_ID = 0;        // answers that belong to an older run, or to before a reset, are dropped
+let RESET_ID = 0;
 let osmLayer = null, imageryLayer = null, layerControl = null;
 
 // ── Build the 13-row stand-state input tables ──────────────────────────────
@@ -460,11 +471,15 @@ function validateCoords() {
 async function checkForestAndWarn(lat, lon) {
   const el = document.getElementById("forest_warn_msg");
   if (isNaN(lat) || isNaN(lon)) { el.innerHTML = ""; IS_FOREST = true; return; }
+  const resetId = RESET_ID;
+  let forest;
   try {
-    IS_FOREST = await invoke("check_forest", { lat, lon });
+    forest = await invoke("check_forest", { lat, lon });
   } catch (_) {
-    IS_FOREST = true; // fail open if mask not loaded
+    forest = true; // fail open if mask not loaded
   }
+  if (resetId !== RESET_ID) return;
+  IS_FOREST = forest;
   if (!IS_FOREST) {
     el.innerHTML = `<div class="forest-warn">${t("err_outside_forest_warn")}</div>`;
     zeroInitialAndTarget();
@@ -547,8 +562,13 @@ function initMap() {
     attributionControl: true,
     maxBounds: [[-18.35, -81.33], [-0.03, -68.65]],
     maxBoundsViscosity: 1.0,
-    minZoom: 4
-  }).setView([-9.5, -75.0], 5);
+    minZoom: 4,
+    trackResize: false
+  }).setView(...MAP_VIEW);
+  // Follow the size of the box itself, and ignore it while its tab is hidden
+  // (0 x 0): Leaflet would keep that size and draw the map out of place.
+  const box = document.getElementById("map");
+  new ResizeObserver(() => { if (box.clientWidth && box.clientHeight) map.invalidateSize({ animate: false }); }).observe(box);
 
   // Basemap layers
   osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -635,7 +655,7 @@ function zeroInitialAndTarget() {
   }
 }
 
-// ── Autofill from nearest plot ──────────────────────────────────────────────
+// ── Autofill from nearest grid point ────────────────────────────────────────
 async function autofill() {
   const lat = parseFloat(document.getElementById("lat").value);
   const lon = parseFloat(document.getElementById("lon").value);
@@ -644,17 +664,21 @@ async function autofill() {
     msg.innerHTML = `<div class="autofill-err">${t("err_enter_coords")}</div>`;
     return;
   }
+  const resetId = RESET_ID;
   await checkForestAndWarn(lat, lon);
+  if (resetId !== RESET_ID) return;
   if (!IS_FOREST) {
     msg.innerHTML = `<div class="autofill-err">${t("err_outside_forest_autofill")}</div>`;
     return;
   }
   try {
     const r = await invoke("find_nearest", { lat, lon });
+    if (resetId !== RESET_ID) return;
     NEAREST = r;
     for (let i = 0; i < N_DBH; i++) setInit(i + 1, r.dbh[i]);
     msg.innerHTML = `<div class="autofill-ok">${T[LANG].ok_autofill(r.dist_km)}</div>`;
   } catch (err) {
+    if (resetId !== RESET_ID) return;
     msg.innerHTML = `<div class="autofill-err">⚠ ${translateErr(err)}</div>`;
   }
 }
@@ -667,6 +691,7 @@ document.getElementById("run_btn").addEventListener("click", async () => {
   if (lat < -18.35 || lat > -0.03 || lon < -81.33 || lon > -68.65) {
     alert(t("err_outside_peru")); return;
   }
+  const runId = ++RUN_ID;
   StandView.clear();
   // Switch to output tab, show running state.
   document.querySelector('.tab-btn[data-tab="output"]').click();
@@ -684,14 +709,45 @@ document.getElementById("run_btn").addEventListener("click", async () => {
     cutting_cycle: parseInt(document.getElementById("cutting_cycle").value) || 5,
   };
   try {
-    SIM = await invoke("run_sim", { params });
+    const result = await invoke("run_sim", { params });
+    if (runId !== RUN_ID) return;
+    SIM = result;
     LAST_SIM_ERR = null;
     renderAll();
     StandView.load(SIM);   // not in renderAll: a language switch must not restart it
   } catch (err) {
-    showSimError(err);
+    if (runId === RUN_ID) showSimError(err);
   }
 });
+
+// ── Reset: back to how the app opens (the language is kept) ─────────────────
+function resetAll() {
+  RUN_ID++; RESET_ID++;
+  clearTimeout(_forestCheckTimer);
+  SIM = null; LAST_SIM_ERR = null; NEAREST = null; IS_FOREST = true;
+  ["lat", "lon", "sim_length", "first_harvest", "cutting_cycle"].forEach(id => {
+    const el = document.getElementById(id);
+    el.value = el.defaultValue;
+  });
+  zeroStandValues("init"); zeroStandValues("tgt");
+  setInitMode("manual"); setTgtMode("manual");
+  ["dept_badge", "coord_val_msg", "forest_warn_msg", "autofill_msg"].forEach(id => { document.getElementById(id).innerHTML = ""; });
+  Object.values(Chart.instances).forEach(c => c.destroy());
+  ["tph", "ba", "agb", "div"].forEach(s => { document.getElementById(`sub-${s}`).innerHTML = ""; });
+  StandView.reset();
+  document.querySelector('.subtab-btn[data-sub="tph"]').click();
+  document.querySelector('.tab-btn[data-tab="input"]').click();
+  if (marker) { map.removeLayer(marker); marker = null; }
+  if (map.hasLayer(imageryLayer)) { map.removeLayer(imageryLayer); osmLayer.addTo(map); refreshLayerControl(); }
+  map.invalidateSize({ animate: false });
+  map.setView(...MAP_VIEW, { animate: false });
+  document.getElementById("run_btn").disabled = false;
+  window.scrollTo(0, 0);
+}
+// An in-page dialog: inside Tauri, window.confirm() does not wait for the answer.
+const resetDlg = document.getElementById("reset_dlg");
+document.getElementById("reset_btn").addEventListener("click", () => { resetDlg.returnValue = "no"; resetDlg.showModal(); });
+resetDlg.addEventListener("close", () => { if (resetDlg.returnValue === "yes") resetAll(); });
 
 // ── Rendering helpers ────────────────────────────────────────────────────────
 const rowSum = (m, r) => m[r].reduce((a, b) => a + b, 0);
@@ -878,7 +934,7 @@ window.downloadCsv = function (which) {
   saveCsv(name, toCsv(rows));
 };
 
-// "Get Input Data": matched plot row + the entered initial (D) and target (TG) vectors.
+// "Get Input Data": matched grid-point row + the entered initial (D) and target (TG) vectors.
 document.getElementById("get_input_data").addEventListener("click", async () => {
   const lat = parseFloat(document.getElementById("lat").value);
   const lon = parseFloat(document.getElementById("lon").value);
@@ -906,8 +962,8 @@ async function start() {
   initMap();
   try {
     const info = await invoke("init_data");
-    APP_STATUS = "ready"; APP_PLOTS = info.plots;
-    document.getElementById("status_text").textContent = T[LANG].ready(info.plots);
+    APP_STATUS = "ready"; APP_POINTS = info.points;
+    document.getElementById("status_text").textContent = T[LANG].ready(info.points);
     console.log("Recruitment model vars:", info.vars_recruitment);
     console.log("Upgrowth model vars:", info.vars_upgrowth);
     console.log("Mortality model vars:", info.vars_mortality);

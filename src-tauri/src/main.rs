@@ -265,7 +265,7 @@ fn col_index(headers: &[String], wanted: &str) -> Option<usize> {
 
 #[derive(Serialize)]
 struct InitInfo {
-    plots: usize,
+    points: usize,
     columns: Vec<String>,
     vars_recruitment: Vec<String>,
     vars_upgrowth: Vec<String>,
@@ -333,7 +333,7 @@ fn init_data(app: AppHandle, state: State<AppState>) -> Result<InitInfo, String>
     };
 
     let info = InitInfo {
-        plots: rows.len(),
+        points: rows.len(),
         columns: headers.clone(),
         vars_recruitment: rf_rc.var_names.clone(),
         vars_upgrowth: rf_up.var_names.clone(),
@@ -468,7 +468,7 @@ fn run_sim(state: State<AppState>, params: SimParams) -> Result<SimResult, Strin
     let gec = d
         .gec_idx
         .and_then(|gi| d.rows[idx].get(gi).cloned())
-        .ok_or("Matched plot has no GEC value")?;
+        .ok_or("Matched grid point has no GEC value")?;
 
     run_simulation(
         &cov,

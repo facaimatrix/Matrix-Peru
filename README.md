@@ -1,7 +1,7 @@
 # MatrixPro Peru — Tauri / Rust desktop port
 
 A desktop port of the `MatrixPro Peru` Shiny app. The matrix forest-growth
-model, the RandomForest predictions, the closest-plot lookup, and CSV export
+model, the RandomForest predictions, the closest-grid-point lookup, and CSV export
 all run in **Rust**. The UI runs in the Tauri webview (HTML/CSS/JS) and reuses
 the original styling, Leaflet map, and Chart.js charts. **No R runtime is
 needed to run the app** — R is used exactly once, to convert the models.
@@ -147,6 +147,14 @@ perspective, profile and overhead views, and exports an animated GIF, an MP4 vid
   the only tree class. Heights use the W. Amazonia Weibull of Feldpausch et al.
   (2012, Biogeosciences 9:3381–3403, Table 3); `HEIGHT_SCALE` (SA_13, SA_16) and
   `CROWN` in the generator are assumptions to replace with local allometries.
+
+## What `perudata.csv` is
+
+A regular 0.025° (~2.8 km) grid of 105,826 points, not field plots. It came with
+the original Shiny app and its source is not documented. `N` (trees/ha) differs
+between points, but within a zone (`GEC`) every point has exactly the same
+proportions in `DBH1`–`DBH13`, so autofill gives an estimate with the zone's
+average diameter distribution. There are no points south of 15.3° S.
 
 ## Important correctness note (read this)
 

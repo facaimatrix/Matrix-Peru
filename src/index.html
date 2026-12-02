@@ -54,6 +54,7 @@
           📥&nbsp; Parámetros de Entrada
         </div>
         <div class="tab-btn" data-tab="output" data-i18n="tab_output">📊&nbsp; Resultados</div>
+        <button id="reset_btn" class="btn-reset" data-i18n="btn_reset">↺&nbsp; Reiniciar</button>
       </div>
 
       <div class="tab-content">
@@ -242,6 +243,14 @@
         </div>
       </div>
     </div>
+
+    <dialog id="reset_dlg" class="dlg">
+      <p data-i18n="reset_confirm"></p>
+      <form method="dialog" class="dlg-btns">
+        <button value="no" class="btn-reset" data-i18n="reset_no" autofocus></button>
+        <button value="yes" class="btn-reset dlg-yes" data-i18n="reset_yes"></button>
+      </form>
+    </dialog>
 
     <script src="stand-model.js"></script>
     <script src="gif-encoder.js"></script>
