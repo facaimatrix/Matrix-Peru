@@ -1,0 +1,61 @@
+name: Release builds
+
+# Builds the desktop app for Windows and macOS when a GitHub release is
+# published, and attaches the installers to that release.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write   # upload installers to the release
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows (x64)
+            os: windows-latest
+          - name: macOS (Apple Silicon)
+            os: macos-latest
+          - name: macOS (Intel)
+            os: macos-15-intel
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      # The repo only ships logo-icon.ico (Windows) and a 96x96 png. macOS
+      # needs an .icns, so generate one here (not committed) and point a
+      # macOS-only config override at it (Tauri merges tauri.macos.conf.json
+      # on macOS). Replace icons/96x96.png with a square 512x512+ logo for a
+      # sharper icon.
+      - name: Generate macOS icon
+        if: runner.os == 'macOS'
+        working-directory: src-tauri
+        run: |
+          npx --yes @tauri-apps/cli@2 icon icons/96x96.png --output icons/generated
+          echo '{"bundle":{"icon":["icons/generated/icon.icns","icons/96x96.png"]}}' > tauri.macos.conf.json
+
+      # Stand-in for tauri-build 2.6 not knowing recent cargo's build folder
+      # layout (see README, "Building on Windows without admin rights").
+      - name: Create build folder expected by tauri-build
+        shell: bash
+        run: mkdir -p src-tauri/target/release/build/build
+
+      - name: Build and upload to the release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: .
+          tauriScript: npx --yes @tauri-apps/cli@2
+          releaseId: ${{ github.event.release.id }}
