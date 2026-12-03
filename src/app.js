@@ -61,6 +61,50 @@ const T = {
     csv_shannon: "Shannon_S1", csv_simpson: "Simpson_S2",
     csv_file_tph: "tph_resultados", csv_file_ba: "ab_resultados",
     csv_file_agb: "bas_resultados", csv_file_div: "diversidad_resultados",
+    // Volume & Economics
+    sub_vol: "🪵 Volumen", sub_econ: "💰 Economía",
+    sec_econ: " Parámetros Económicos",
+    econ_placeholder: "⚠ Los valores por defecto son referenciales (marcadores de posición) a la espera de los datos de los socios peruanos. Los resultados de volumen y economía son solo ilustrativos.",
+    econ_unavailable: (e) => `⚠ Parámetros económicos no disponibles: ${e}`,
+    btn_econ_default: "↺ Usar Valores por Defecto", btn_econ_clear: "⟲ Borrar Valores",
+    lbl_currency: "Moneda", lbl_rate: "Tasa de Interés (%)",
+    lbl_reentry: (c) => `Costo de Reingreso (${perUnit(c, "ha")})`,
+    lbl_extraction: (c) => `Costo de Extracción (${perUnit(c, "m³")})`,
+    lbl_min_dbh: "Diámetro Mínimo de Corta",
+    lbl_terminal: "Incluir el valor de la madera en pie al final del horizonte",
+    th_vol_tree: "Vol./Árbol (m³)", th_price: (c) => `Precio (${perUnit(c, "m³")})`,
+    econ_vol_note: (z) => `Volumen por árbol: ${z}. Las clases por debajo del diámetro mínimo de corta (atenuadas) se cosechan pero no se venden.`,
+    econ_zone: (z) => `zona ecológica ${z}`,
+    econ_zone_default: (z) => `zona ${z} sin curva propia — se usa la curva por defecto`,
+    econ_zone_unknown: "curva por defecto (la zona se conoce al autocompletar o ejecutar)",
+    econ_missing: (l) => `Complete o corrija los parámetros económicos para ver los resultados: ${l}.`,
+    econ_prices_of: (l) => `precios de ${l}`,
+    econ_no_harvest: "No hay cosechas en esta simulación — ajuste el Año de Primera Cosecha o el Ciclo de Corta.",
+    kpi_npv: "VAN Total", kpi_revenue: "Ingresos (nominales)", kpi_costs: "Costos (nominales)",
+    kpi_vol_sold: "Volumen Vendido (m³/ha)", kpi_sales: "Cosechas con Venta",
+    kpi_terminal: "VP del Valor Final en Pie",
+    sec_npv_chart: (c) => `Valor Actual Neto Acumulado (${perUnit(c, "ha")})`,
+    npv_label: (c) => `VAN acumulado (${perUnit(c, "ha")})`, npv_y: (c) => `VAN (${perUnit(c, "ha")})`,
+    sec_net_chart: (c) => `Ingreso Neto por Cosecha (${perUnit(c, "ha")})`,
+    net_label: (c) => `Ingreso neto (${perUnit(c, "ha")})`,
+    sec_econ_table: "Registro de Cosechas",
+    th_vol_cut: "Vol. Cortado (m³/ha)", th_vol_sold: "Vol. Vendido (m³/ha)",
+    th_revenue: (c) => `Ingresos (${perUnit(c, "ha")})`, th_costs: (c) => `Costos (${perUnit(c, "ha")})`,
+    th_net: (c) => `Neto (${perUnit(c, "ha")})`, th_pv: (c) => `VP (${perUnit(c, "ha")})`, th_cum_npv: (c) => `VAN Acum. (${perUnit(c, "ha")})`,
+    th_terminal_row: (y) => `Valor en pie, año ${y}`,
+    econ_formula: (r) => `VP = neto / (1 + ${r}%)^año. Costos = reingreso + extracción × volumen vendido; una cosecha que no vende nada no tiene costo.`,
+    sec_vol_chart: "Volumen Total en Pie en el Tiempo (m³/ha)", sec_vol_table: "Volumen Total en Pie Anual",
+    vol_chart_label: "Volumen en pie (m³/ha)", vol_y: "Volumen (m³/ha)",
+    th_vol: (z) => `Volumen Total (m³/ha) — GEC ${z}`,
+    vol_note: "Volumen de fuste = árboles/ha × volumen por árbol de economics.json, todas las clases DAP.",
+    csv_file_vol: "volumen_resultados", csv_file_econ: "economia_resultados",
+    csv_total_vol: "Vol_Total_m3ha", csv_vol_cut: "Vol_Cortado_m3ha", csv_vol_sold: "Vol_Vendido_m3ha",
+    csv_revenue: "Ingresos", csv_costs: "Costos", csv_net: "Neto", csv_pv: "VP", csv_cum_npv: "VAN_Acum",
+    csv_param: "Parametro", csv_value: "Valor", csv_terminal: "Valor_final_en_pie",
+    csv_p_currency: "Moneda", csv_p_rate: "Tasa_interes_pct", csv_p_reentry: "Costo_reingreso_por_ha",
+    csv_p_extraction: "Costo_extraccion_por_m3", csv_p_min_dbh: "DAP_minimo_corta_cm",
+    csv_p_terminal: "Incluye_valor_final", csv_p_placeholder: "Valores_por_defecto_referenciales",
+    csv_p_price: "Precio_por_m3_", csv_p_vol: "Vol_por_arbol_m3_", csv_npv: "VAN_total",
     // Stand View
     sub_stand: "🎬 Vista del Rodal",
     sv_title: "Rodal Simulado en el Tiempo", sv_empty: "Ejecute una simulación para ver el rodal.",
@@ -158,6 +202,50 @@ const T = {
     csv_shannon: "Shannon_S1", csv_simpson: "Simpson_S2",
     csv_file_tph: "tph_results", csv_file_ba: "ba_results",
     csv_file_agb: "agb_results", csv_file_div: "diversity_results",
+    // Volume & Economics
+    sub_vol: "🪵 Volume", sub_econ: "💰 Economics",
+    sec_econ: " Economic Parameters",
+    econ_placeholder: "⚠ Default values are placeholders pending data from the Peruvian partners. Volume and economic results are illustrative only.",
+    econ_unavailable: (e) => `⚠ Economic parameters unavailable: ${e}`,
+    btn_econ_default: "↺ Use Default Values", btn_econ_clear: "⟲ Clear Values",
+    lbl_currency: "Currency", lbl_rate: "Interest Rate (%)",
+    lbl_reentry: (c) => `Re-entry Cost (${perUnit(c, "ha")})`,
+    lbl_extraction: (c) => `Extraction Cost (${perUnit(c, "m³")})`,
+    lbl_min_dbh: "Minimum Cutting DBH",
+    lbl_terminal: "Include standing timber value at the end of the horizon",
+    th_vol_tree: "Vol./Tree (m³)", th_price: (c) => `Price (${perUnit(c, "m³")})`,
+    econ_vol_note: (z) => `Volume per tree: ${z}. Classes below the minimum cutting DBH (dimmed) are cut but not sold.`,
+    econ_zone: (z) => `ecozone ${z}`,
+    econ_zone_default: (z) => `ecozone ${z} has no curve of its own — default curve used`,
+    econ_zone_unknown: "default curve (the ecozone is known after autofill or a run)",
+    econ_missing: (l) => `Complete or correct the economic parameters to see results: ${l}.`,
+    econ_prices_of: (l) => `prices for ${l}`,
+    econ_no_harvest: "No harvests in this simulation — adjust Year of First Harvest or Cutting Cycle.",
+    kpi_npv: "Total NPV", kpi_revenue: "Revenue (nominal)", kpi_costs: "Costs (nominal)",
+    kpi_vol_sold: "Volume Sold (m³/ha)", kpi_sales: "Harvests with Sales",
+    kpi_terminal: "PV of Standing Value at End",
+    sec_npv_chart: (c) => `Cumulative Net Present Value (${perUnit(c, "ha")})`,
+    npv_label: (c) => `Cumulative NPV (${perUnit(c, "ha")})`, npv_y: (c) => `NPV (${perUnit(c, "ha")})`,
+    sec_net_chart: (c) => `Net Income per Harvest (${perUnit(c, "ha")})`,
+    net_label: (c) => `Net income (${perUnit(c, "ha")})`,
+    sec_econ_table: "Harvest Log",
+    th_vol_cut: "Vol. Cut (m³/ha)", th_vol_sold: "Vol. Sold (m³/ha)",
+    th_revenue: (c) => `Revenue (${perUnit(c, "ha")})`, th_costs: (c) => `Costs (${perUnit(c, "ha")})`,
+    th_net: (c) => `Net (${perUnit(c, "ha")})`, th_pv: (c) => `PV (${perUnit(c, "ha")})`, th_cum_npv: (c) => `Cum. NPV (${perUnit(c, "ha")})`,
+    th_terminal_row: (y) => `Standing value, year ${y}`,
+    econ_formula: (r) => `PV = net / (1 + ${r}%)^year. Costs = re-entry + extraction × volume sold; a harvest that sells nothing costs nothing.`,
+    sec_vol_chart: "Total Standing Volume over Time (m³/ha)", sec_vol_table: "Annual Total Standing Volume",
+    vol_chart_label: "Standing volume (m³/ha)", vol_y: "Volume (m³/ha)",
+    th_vol: (z) => `Total Volume (m³/ha) — GEC ${z}`,
+    vol_note: "Stem volume = trees/ha × volume per tree from economics.json, all DBH classes.",
+    csv_file_vol: "volume_results", csv_file_econ: "economics_results",
+    csv_total_vol: "Total_Vol_m3ha", csv_vol_cut: "Vol_Cut_m3ha", csv_vol_sold: "Vol_Sold_m3ha",
+    csv_revenue: "Revenue", csv_costs: "Costs", csv_net: "Net", csv_pv: "PV", csv_cum_npv: "Cum_NPV",
+    csv_param: "Parameter", csv_value: "Value", csv_terminal: "Standing_value_at_end",
+    csv_p_currency: "Currency", csv_p_rate: "Interest_rate_pct", csv_p_reentry: "Reentry_cost_per_ha",
+    csv_p_extraction: "Extraction_cost_per_m3", csv_p_min_dbh: "Min_cutting_DBH_cm",
+    csv_p_terminal: "Includes_standing_value", csv_p_placeholder: "Defaults_are_placeholders",
+    csv_p_price: "Price_per_m3_", csv_p_vol: "Vol_per_tree_m3_", csv_npv: "Total_NPV",
     // Stand View
     sub_stand: "🎬 Stand View",
     sv_title: "Simulated Stand over Time", sv_empty: "Run a simulation to see the stand.",
@@ -240,6 +328,10 @@ function translateErr(err) {
       (m) => LANG === "es"
         ? `La covariable '${m[1]}' es requerida por un modelo pero no se encontró (o no es numérica) en la fila coincidente de perudata.`
         : s],
+    [/^Cannot read economics\.json: (.+)$/,
+      (m) => LANG === "es" ? `No se puede leer economics.json: ${m[1]}` : s],
+    [/^Cannot parse economics\.json: (.+)$/,
+      (m) => LANG === "es" ? `No se puede interpretar economics.json: ${m[1]}` : s],
     [/^Invalid save path: (.+)$/,
       (m) => LANG === "es" ? `Ruta de guardado no válida: ${m[1]}` : s],
     [/^Write failed: (.+)$/,
@@ -292,6 +384,7 @@ function applyLang() {
   document.getElementById("lang_es").classList.toggle("active", LANG === "es");
   document.getElementById("lang_en").classList.toggle("active", LANG === "en");
   refreshLayerControl();
+  refreshEconInputs();
   // re-render output if a simulation result exists
   if (SIM) renderAll();
   else if (LAST_SIM_ERR) showSimError(LAST_SIM_ERR);
@@ -349,7 +442,7 @@ document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", (
 document.querySelectorAll(".subtab-btn").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll(".subtab-btn").forEach(x => x.classList.remove("active"));
   b.classList.add("active");
-  ["tph","ba","agb","div","stand"].forEach(s =>
+  ["tph","ba","agb","vol","econ","div","stand"].forEach(s =>
     document.getElementById(`sub-${s}`).classList.toggle("hidden", s !== b.dataset.sub));
 }));
 
@@ -626,6 +719,8 @@ async function autofill() {
     NEAREST = r;
     for (let i = 0; i < N_DBH; i++) setInit(i + 1, r.dbh[i]);
     msg.innerHTML = `<div class="autofill-ok">${T[LANG].ok_autofill(r.dist_km)}</div>`;
+    ECON_GEC = r.gec;
+    refreshEconInputs();   // ecozone now known: show its volume per tree
   } catch (err) {
     msg.innerHTML = `<div class="autofill-err">⚠ ${translateErr(err)}</div>`;
   }
@@ -658,6 +753,8 @@ document.getElementById("run_btn").addEventListener("click", async () => {
   try {
     SIM = await invoke("run_sim", { params });
     LAST_SIM_ERR = null;
+    ECON_GEC = SIM.gec;
+    refreshEconInputs();
     renderAll();
     StandView.load(SIM);   // not in renderAll: a language switch must not restart it
   } catch (err) {
@@ -674,7 +771,8 @@ const CHART_TEXT = "rgba(250,244,211,0.45)";
 const CHART_TITLE_COLOR = "#F6BE9A";
 const CHART_HARVEST_LINE = "rgba(246,190,154,0.55)";
 
-function lineChart(canvasId, label, yLabel, years, values, harvestYears, color) {
+// opts.stepped: draw a step line (values that only change on harvest years).
+function lineChart(canvasId, label, yLabel, years, values, harvestYears, color, opts = {}) {
   const bg = color.replace("1)", "0.10)");
   const anns = {};
   harvestYears.forEach((y, i) => {
@@ -683,10 +781,11 @@ function lineChart(canvasId, label, yLabel, years, values, harvestYears, color) 
   });
   const ctx = document.getElementById(canvasId);
   if (!ctx) return;
-  new Chart(ctx.getContext("2d"), {
+  return new Chart(ctx.getContext("2d"), {
     type: "line",
     data: { labels: years, datasets: [{ label, data: values, borderColor: color,
-      backgroundColor: bg, borderWidth: 2, pointRadius: 0, fill: true, tension: 0.35 }] },
+      backgroundColor: bg, borderWidth: 2, pointRadius: 0, fill: true,
+      tension: opts.stepped ? 0 : 0.35, stepped: opts.stepped ? "after" : false }] },
     options: {
       responsive: true, maintainAspectRatio: true,
       plugins: {
@@ -774,6 +873,10 @@ function renderAll() {
   document.getElementById("sub-div").innerHTML = dv;
   lineChart("c_s1", t("s1_label"), t("s1_y"), years, s.s1_vec, hy, "rgba(209,172,0,1)");
   lineChart("c_s2", t("s2_label"), t("s2_y"), years, s.s2_vec, hy, "rgba(246,190,154,1)");
+
+  // ── Volume & Economics (always with the run's own ecozone, SIM.gec) ─────
+  renderVolume();
+  renderEcon();
 }
 
 // A "total + change + % change" table (basal area / biomass share this shape).
@@ -800,6 +903,226 @@ function deltaTable(key, icon, chartTitle, tableTitle, accent, years, total, hy,
       <table class="res-table"><thead><tr><th>${t("th_year")}</th><th>${yLabel}</th><th>${t("th_change")}</th><th>${t("th_pct")}</th><th>${t("th_harvest")}</th></tr></thead>
       <tbody>${rows}</tbody></table></div></div>`;
 }
+
+// ── Economics ────────────────────────────────────────────────────────────────
+// Defaults come from data/economics.json (via init_data); the user can edit
+// every value. All calculations are in economics.js and re-run on each edit,
+// without re-running the growth model.
+let ECON_DEFAULTS = null;   // parsed economics.json, or null if unavailable
+let ECON_LOAD_ERR = null;   // why it is unavailable
+let ECON_GEC = null;        // ecozone behind the input card's volume column
+let ECON_LAST = null;       // last computed economics, for the CSV
+let ECON_CHARTS = [];       // live Chart instances on the Economics subtab
+const CUR_SYMBOL = { USD: "US$", PEN: "S/" };
+const byId = (id) => document.getElementById(id);
+const curSym = () => CUR_SYMBOL[byId("econ_currency").value] || byId("econ_currency").value;
+const labelOf = (id) => document.querySelector(`label[for="${id}"]`).textContent.trim();
+// "US$/ha", but "S/ por ha" rather than "S//ha". A function declaration (hoisted)
+// because the i18n table above calls it.
+function perUnit(c, unit) {
+  return c.endsWith("/") ? `${c} ${LANG === "es" ? "por" : "per"} ${unit}` : `${c}/${unit}`;
+}
+
+function buildEconTable() {
+  byId("econ_tbody").innerHTML = DBH_CLASSES.map((cl, i) =>
+    `<tr id="econ_row_${i+1}"><td class="dbh-lbl-cell">${cl} cm</td>
+     <td class="econ-vol" id="econ_vol_${i+1}">—</td>
+     <td><input type="number" id="price_${i+1}" min="0" step="0.01"></td></tr>`
+  ).join("");
+  byId("econ_min_dbh").innerHTML = Econ.CLASS_LOWER_CM
+    .map(lo => `<option value="${lo}">≥ ${lo} cm</option>`).join("");
+}
+
+// Fill the inputs from a defaults object; with d = null, blank the numeric ones.
+function setEconValues(d) {
+  const set = (id, v) => { byId(id).value = (typeof v === "number" && isFinite(v)) ? v : ""; };
+  set("econ_rate", d && d.interest_rate_pct);
+  set("econ_reentry", d && d.reentry_cost_per_ha);
+  set("econ_extraction", d && d.extraction_cost_per_m3);
+  for (let i = 0; i < N_DBH; i++) set(`price_${i+1}`, d && d.price_per_m3 && d.price_per_m3[i]);
+  if (!d) return;
+  if (CUR_SYMBOL[d.currency]) byId("econ_currency").value = d.currency;
+  // Snap the minimum cutting DBH to the first class whose lower bound reaches it.
+  const m = Number(d.min_cutting_dbh_cm);
+  const lo = isFinite(m) ? Econ.CLASS_LOWER_CM.find(x => x >= m) : Econ.CLASS_LOWER_CM[0];
+  byId("econ_min_dbh").value = String(lo !== undefined ? lo : Econ.CLASS_LOWER_CM[N_DBH - 1]);
+  byId("econ_terminal").checked = !!d.include_terminal_value;
+}
+
+function setEconMode(mode) {
+  const accent = "linear-gradient(135deg,#8A5A3A,#5E3C25)";
+  styleToggle(byId("econ_default"), mode === "default", accent);
+  styleToggle(byId("econ_clear"), mode === "clear", accent);
+}
+
+const placeholderBanner = () => (ECON_DEFAULTS && ECON_DEFAULTS.placeholder)
+  ? `<div class="econ-banner">${t("econ_placeholder")}</div>` : "";
+const econLoadErr = () => T[LANG].econ_unavailable(translateErr(ECON_LOAD_ERR || "volume_m3_per_tree"));
+
+// Labels with the currency, banner, volume column and "not sold" dimming.
+// Safe to call before the table is built (applyLang runs first at startup).
+function refreshEconInputs() {
+  const tb = byId("econ_tbody");
+  if (!tb || !tb.children.length) return;
+  const c = curSym();
+  byId("lbl_reentry").textContent = T[LANG].lbl_reentry(c);
+  byId("lbl_extraction").textContent = T[LANG].lbl_extraction(c);
+  byId("th_price").textContent = T[LANG].th_price(c);
+  byId("econ_banner").innerHTML = ECON_DEFAULTS ? placeholderBanner()
+    : APP_STATUS === "ready" ? `<div class="econ-banner err">${econLoadErr()}</div>` : "";
+
+  const vols = Econ.volumesFor(ECON_DEFAULTS, ECON_GEC);
+  const minDbh = Number(byId("econ_min_dbh").value);
+  for (let i = 0; i < N_DBH; i++) {
+    byId(`econ_vol_${i+1}`).textContent = vols ? fmt(vols[i], 3) : "—";
+    byId(`econ_row_${i+1}`).classList.toggle("econ-unsold", Econ.CLASS_LOWER_CM[i] < minDbh);
+  }
+  const zone = !ECON_GEC ? t("econ_zone_unknown")
+    : Econ.hasZoneVolumes(ECON_DEFAULTS, ECON_GEC) ? T[LANG].econ_zone(ECON_GEC)
+    : T[LANG].econ_zone_default(ECON_GEC);
+  byId("econ_vol_note").textContent = vols ? T[LANG].econ_vol_note(zone) : "";
+}
+
+// Read and validate the inputs. Blank or negative values are reported as
+// missing; prices are only required for classes that are sold.
+function readEcon(vols) {
+  const num = (id) => { const v = parseFloat(byId(id).value); return isFinite(v) && v >= 0 ? v : null; };
+  const missing = [];
+  const req = (id, label) => { const v = num(id); if (v === null) missing.push(label); return v; };
+  const rate_pct = req("econ_rate", labelOf("econ_rate"));
+  const reentry = req("econ_reentry", labelOf("econ_reentry"));
+  const extraction = req("econ_extraction", labelOf("econ_extraction"));
+  const min_dbh_cm = Number(byId("econ_min_dbh").value);
+  const prices = [], noPrice = [];
+  for (let i = 0; i < N_DBH; i++) {
+    const v = num(`price_${i+1}`);
+    if (v === null && Econ.CLASS_LOWER_CM[i] >= min_dbh_cm) noPrice.push(DBH_CLASSES[i]);
+    prices.push(v === null ? 0 : v);
+  }
+  if (noPrice.length) missing.push(T[LANG].econ_prices_of(noPrice.join(", ") + " cm"));
+  return {
+    missing,
+    params: { currency: byId("econ_currency").value, rate_pct, reentry, extraction,
+              min_dbh_cm, terminal: byId("econ_terminal").checked, prices, vols },
+  };
+}
+
+function econMsg(icon, text) {
+  return `<div class="out-empty"><div style="font-size:36px;">${icon}</div>
+    <p style="font-size:13.5px;font-weight:600;color:#F6BE9A;max-width:600px;text-align:center;line-height:1.5;padding:0 16px;">${text}</p></div>`;
+}
+
+function barChart(canvasId, label, yLabel, xs, values) {
+  const ctx = byId(canvasId);
+  if (!ctx) return null;
+  const axis = (text) => ({
+    title: { display: true, text, font: { size: 11 }, color: CHART_TEXT },
+    ticks: { font: { size: 10 }, color: CHART_TEXT },
+    grid: { color: CHART_GRID }, border: { color: CHART_GRID },
+  });
+  return new Chart(ctx.getContext("2d"), {
+    type: "bar",
+    data: { labels: xs, datasets: [{ label, data: values, borderWidth: 0,
+      backgroundColor: values.map(v => v < 0 ? "rgba(224,112,96,0.8)" : "rgba(0,169,157,0.8)") }] },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { labels: { color: CHART_TITLE_COLOR, font: { size: 11.5 }, boxWidth: 14 } } },
+      scales: { x: axis(t("chart_year")), y: axis(yLabel) },
+    },
+  });
+}
+
+function renderVolume() {
+  const el = byId("sub-vol"), s = SIM;
+  const vols = Econ.volumesFor(ECON_DEFAULTS, s.gec);
+  if (!vols) { el.innerHTML = econMsg("🪵", econLoadErr()); return; }
+  const years = [...Array(s.sim_l + 1).keys()];
+  const { standing } = Econ.volumeSeries(s, vols);
+  el.innerHTML = placeholderBanner() + deltaTable(
+    "vol", "🪵", t("sec_vol_chart"), t("sec_vol_table"),
+    "card-accent-orange", years, standing, s.harvest_years, 2, T[LANG].th_vol(s.gec)) +
+    `<div class="econ-note">${t("vol_note")}</div>`;
+  lineChart("c_vol", t("vol_chart_label"), t("vol_y"), years, standing, s.harvest_years, "rgba(201,140,90,1)");
+}
+
+function renderEcon() {
+  const el = byId("sub-econ"), s = SIM, L = T[LANG];
+  ECON_CHARTS.forEach(ch => ch && ch.destroy());
+  ECON_CHARTS = [];
+  ECON_LAST = null;
+  if (!s) return;
+  const vols = Econ.volumesFor(ECON_DEFAULTS, s.gec);
+  if (!vols) { el.innerHTML = econMsg("💰", econLoadErr()); return; }
+  const { params: p, missing } = readEcon(vols);
+  if (missing.length) { el.innerHTML = econMsg("💰", L.econ_missing(missing.join("; "))); return; }
+  if (!s.harvest_years.length && !p.terminal) { el.innerHTML = econMsg("💰", t("econ_no_harvest")); return; }
+
+  const e = Econ.compute(s, p);
+  ECON_LAST = { e, p, gec: s.gec };
+  const c = curSym();
+  const loc = LANG === "es" ? "es-PE" : "en-US";
+  const money = (v) => `${c} ${Math.round(v).toLocaleString(loc)}`;
+  const cell = (v, bold) => `<td class="${v < 0 ? "neg" : ""}"${bold ? ' style="font-weight:700;"' : ""}>${money(v)}</td>`;
+  const kpi = (lbl, val, main) =>
+    `<div class="econ-kpi${main ? " main" : ""}"><div class="k-lbl">${lbl}</div><div class="k-val">${val}</div></div>`;
+
+  let rows = e.rows.map(r => `<tr class="harvest-row"><td>${t("th_year")} ${r.year}</td>
+      <td>${fmt(r.vol_cut, 2)}</td><td>${fmt(r.vol_sold, 2)}</td>
+      ${cell(r.revenue)}${cell(r.costs)}${cell(r.net)}${cell(r.pv)}${cell(r.cum_npv, true)}</tr>`).join("");
+  if (e.terminal) {
+    const tm = e.terminal;
+    rows += `<tr class="terminal-row"><td>${L.th_terminal_row(tm.year)}</td>
+      <td>—</td><td>${fmt(tm.volume, 2)}</td><td colspan="3">${money(tm.value)}</td>
+      ${cell(tm.pv)}${cell(e.totals.npv, true)}</tr>`;
+  }
+
+  el.innerHTML = placeholderBanner() +
+    `<div class="econ-kpis">
+       ${kpi(t("kpi_npv"), money(e.totals.npv), true)}
+       ${kpi(t("kpi_revenue"), money(e.totals.revenue))}
+       ${kpi(t("kpi_costs"), money(e.totals.costs))}
+       ${kpi(t("kpi_vol_sold"), fmt(e.totals.vol_sold, 1))}
+       ${kpi(t("kpi_sales"), `${e.totals.sales} / ${e.totals.harvests}`)}
+       ${e.terminal ? kpi(t("kpi_terminal"), money(e.terminal.pv)) : ""}
+     </div>
+     <div class="card card-accent-orange">
+       <div class="sec-hdr"><span class="hdr-icon">📈</span> ${L.sec_npv_chart(c)}
+         <span style="margin-left:auto;"><button class="btn-dl" onclick="downloadCsv('econ')">${t("btn_dl")}</button></span></div>
+       <canvas id="c_npv"></canvas></div>
+     <div class="card card-accent-orange">
+       <div class="sec-hdr"><span class="hdr-icon">💵</span> ${L.sec_net_chart(c)}</div>
+       <canvas id="c_net"></canvas></div>
+     <div class="card card-accent-orange">
+       <div class="sec-hdr"><span class="hdr-icon">📋</span> ${t("sec_econ_table")}</div>
+       <div style="overflow-x:auto;max-height:420px;overflow-y:auto;">
+       <table class="res-table"><thead><tr><th>${t("th_year")}</th><th>${t("th_vol_cut")}</th><th>${t("th_vol_sold")}</th>
+         <th>${L.th_revenue(c)}</th><th>${L.th_costs(c)}</th><th>${L.th_net(c)}</th><th>${L.th_pv(c)}</th><th>${L.th_cum_npv(c)}</th></tr></thead>
+       <tbody>${rows}</tbody></table></div>
+       <div class="econ-note">${L.econ_formula(p.rate_pct)}</div></div>`;
+
+  const years = [...Array(s.sim_l + 1).keys()];
+  ECON_CHARTS = [
+    lineChart("c_npv", L.npv_label(c), L.npv_y(c), years, e.cumByYear, s.harvest_years,
+              "rgba(246,190,154,1)", { stepped: true }),
+    barChart("c_net", L.net_label(c), L.npv_y(c), e.rows.map(r => r.year), e.rows.map(r => r.net)),
+  ];
+}
+
+// Any edit: refresh the card at once, re-compute the outputs shortly after.
+let _econTimer = null;
+function onEconChange() {
+  refreshEconInputs();
+  clearTimeout(_econTimer);
+  _econTimer = setTimeout(() => { if (SIM) renderEcon(); }, 150);
+}
+byId("econ_card").addEventListener("input", onEconChange);
+byId("econ_card").addEventListener("change", onEconChange);
+byId("econ_default").addEventListener("click", () => {
+  setEconValues(ECON_DEFAULTS); setEconMode("default"); onEconChange();
+});
+byId("econ_clear").addEventListener("click", () => {
+  setEconValues(null); setEconMode("clear"); onEconChange();
+});
 
 // ── CSV downloads (native Save As via Rust, with a Blob fallback) ────────────
 function stamp() {
@@ -845,6 +1168,35 @@ window.downloadCsv = function (which) {
     name = `${t("csv_file_div")}_${stamp()}.csv`;
     rows = [[t("csv_year"), t("csv_shannon"), t("csv_simpson"), t("csv_harvest_year")],
       ...years.map(y => [y, s.s1_vec[y].toFixed(6), s.s2_vec[y].toFixed(6), hflag(y)])];
+  } else if (which === "vol") {
+    const vols = Econ.volumesFor(ECON_DEFAULTS, s.gec);
+    if (!vols) return;
+    const { standing, cut } = Econ.volumeSeries(s, vols);
+    name = `${t("csv_file_vol")}_${stamp()}.csv`;
+    rows = [[t("csv_year"), t("csv_total_vol"), t("csv_vol_cut"), "GEC", t("csv_harvest_year")],
+      ...years.map(y => [y, standing[y].toFixed(4), cut[y].toFixed(4), s.gec, hflag(y)])];
+  } else if (which === "econ") {
+    // Parameter block first, so every result file records the inputs behind it.
+    if (!ECON_LAST) return;
+    const { e, p, gec } = ECON_LAST;
+    name = `${t("csv_file_econ")}_${stamp()}.csv`;
+    rows = [[t("csv_param"), t("csv_value")],
+      [t("csv_p_currency"), p.currency], [t("csv_p_rate"), p.rate_pct],
+      [t("csv_p_reentry"), p.reentry], [t("csv_p_extraction"), p.extraction],
+      [t("csv_p_min_dbh"), p.min_dbh_cm], [t("csv_p_terminal"), p.terminal ? 1 : 0],
+      [t("csv_p_placeholder"), ECON_DEFAULTS && ECON_DEFAULTS.placeholder ? 1 : 0], ["GEC", gec],
+      ...DBH_CLASSES.map((c, i) => [`${t("csv_p_price")}${c}`, p.prices[i]]),
+      ...DBH_CLASSES.map((c, i) => [`${t("csv_p_vol")}${c}`, p.vols[i]]),
+      [],
+      [t("csv_year"), t("csv_vol_cut"), t("csv_vol_sold"), t("csv_revenue"), t("csv_costs"),
+       t("csv_net"), t("csv_pv"), t("csv_cum_npv")],
+      ...e.rows.map(r => [r.year, r.vol_cut.toFixed(4), r.vol_sold.toFixed(4), r.revenue.toFixed(2),
+        r.costs.toFixed(2), r.net.toFixed(2), r.pv.toFixed(2), r.cum_npv.toFixed(2)]),
+      []];
+    if (e.terminal) rows.push(
+      [`${t("csv_terminal")}_${e.terminal.year}`, e.terminal.value.toFixed(2)],
+      [`${t("csv_terminal")}_${t("csv_pv")}`, e.terminal.pv.toFixed(2)]);
+    rows.push([t("csv_npv"), e.totals.npv.toFixed(2)]);
   } else return;
 
   saveCsv(name, toCsv(rows));
@@ -873,12 +1225,19 @@ document.getElementById("get_input_data").addEventListener("click", async () => 
 async function start() {
   applyLang();
   buildStandTables();
+  buildEconTable();
   setInitMode("manual");
   setTgtMode("manual");
   initMap();
   try {
     const info = await invoke("init_data");
     APP_STATUS = "ready"; APP_PLOTS = info.plots;
+    const ec = info.economics;
+    ECON_DEFAULTS = (ec && typeof ec === "object" && !Array.isArray(ec)) ? ec : null;
+    ECON_LOAD_ERR = info.economics_error || (ec ? "economics.json is not a JSON object" : null);
+    setEconValues(ECON_DEFAULTS);
+    setEconMode(ECON_DEFAULTS ? "default" : "clear");
+    refreshEconInputs();
     document.getElementById("status_text").textContent = T[LANG].ready(info.plots);
     console.log("Recruitment model vars:", info.vars_recruitment);
     console.log("Upgrowth model vars:", info.vars_upgrowth);

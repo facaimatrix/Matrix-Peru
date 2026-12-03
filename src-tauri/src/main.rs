@@ -260,6 +260,28 @@ struct InitInfo {
     vars_recruitment: Vec<String>,
     vars_upgrowth: Vec<String>,
     vars_mortality: Vec<String>,
+    /// Default economic parameters (data/economics.json), passed through to
+    /// the UI untouched: all economic calculations run in the frontend so that
+    /// prices and rates can be changed without re-running the simulation.
+    economics: Option<serde_json::Value>,
+    /// Why `economics` is missing, if it is (file absent or not valid JSON).
+    economics_error: Option<String>,
+}
+
+/// Read data/economics.json. Never fatal: without it the growth model still
+/// runs and only the Volume / Economics outputs are unavailable.
+fn load_economics(app: &AppHandle) -> (Option<serde_json::Value>, Option<String>) {
+    let path = match find_file(app, "economics.json") {
+        Ok(p) => p,
+        Err(e) => return (None, Some(e)),
+    };
+    match std::fs::read_to_string(&path) {
+        Err(e) => (None, Some(format!("Cannot read economics.json: {}", e))),
+        Ok(s) => match serde_json::from_str::<serde_json::Value>(&s) {
+            Ok(v) => (Some(v), None),
+            Err(e) => (None, Some(format!("Cannot parse economics.json: {}", e))),
+        },
+    }
 }
 
 #[tauri::command]
@@ -322,12 +344,16 @@ fn init_data(app: AppHandle, state: State<AppState>) -> Result<InitInfo, String>
         Err(_) => { println!("[forest_mask] file not found — mask disabled"); None }
     };
 
+    let (economics, economics_error) = load_economics(&app);
+
     let info = InitInfo {
         plots: rows.len(),
         columns: headers.clone(),
         vars_recruitment: rf_rc.var_names.clone(),
         vars_upgrowth: rf_up.var_names.clone(),
         vars_mortality: rf_mt.var_names.clone(),
+        economics,
+        economics_error,
     };
 
     *state.0.lock().unwrap() = Some(Loaded {

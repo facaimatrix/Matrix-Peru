@@ -1,0 +1,17 @@
+{
+  "placeholder": true,
+  "notes": "PLACEHOLDER VALUES - replace with figures from the Peruvian partners. Prices, costs and interest rate are arbitrary. Volume per tree = 0.65 x pi/4 x D^2 x H, with D the DBH class midpoint and H the median total height by ecozone and class from the inventory (tools/genus_data.json); total height overstates merchantable volume. Ecozones without a height curve use default (= SA_11).",
+  "currency": "USD",
+  "interest_rate_pct": 6,
+  "reentry_cost_per_ha": 150,
+  "extraction_cost_per_m3": 30,
+  "min_cutting_dbh_cm": 40,
+  "include_terminal_value": false,
+  "price_per_m3": [20, 25, 30, 35, 40, 50, 60, 65, 70, 75, 80, 90, 100],
+  "volume_m3_per_tree": {
+    "SA_11": [0.0955, 0.2069, 0.3986, 0.6697, 1.0134, 1.4304, 1.9343, 2.5061, 3.1471, 3.8799, 4.694, 5.5263, 10.3814],
+    "SA_13": [0.0459, 0.0996, 0.1949, 0.3348, 0.5203, 0.7563, 1.0544, 1.4082, 1.8228, 2.3172, 2.8892, 3.4987, 7.4094],
+    "SA_16": [0.0628, 0.1439, 0.2919, 0.5116, 0.8009, 1.1634, 1.6127, 2.1329, 2.7265, 3.4137, 4.1866, 4.9836, 9.6988],
+    "default": [0.0955, 0.2069, 0.3986, 0.6697, 1.0134, 1.4304, 1.9343, 2.5061, 3.1471, 3.8799, 4.694, 5.5263, 10.3814]
+  }
+}
